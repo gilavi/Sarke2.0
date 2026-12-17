@@ -21,6 +21,7 @@ import { HomeActionGrid } from './HomeActionGrid';
 import { HomeActivity } from './HomeActivity';
 import { HomeTip } from './HomeTip';
 import { HomeThemeProvider } from './HomeThemeProvider';
+import { ActivationBoundary } from '../activation/ActivationBoundary';
 
 /** Android-only Home composition. iOS keeps the existing home.tsx route. */
 export function AndroidHomeScreen() {
@@ -53,6 +54,7 @@ function HomeContent() {
       <ScrollView contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: insets.top + 18, paddingBottom: 84 + insets.bottom }}
         refreshControl={<RefreshControl queries={[certs, templates, stats]} onRefresh={() => invalidateRecordLists(qc)} />}>
+        <ActivationBoundary>
         <View style={styles.hero}>
           <View style={styles.dateRow}>
             <Text style={[styles.date, { color: theme.colors.inkFaint }]}>{todayFormatted(i18n.language)}</Text>
@@ -74,6 +76,7 @@ function HomeContent() {
           <TriangleAlert size={20} color={theme.colors.warn} />
           <Text style={{ flex: 1, color: theme.colors.neutral[900] }}>{needsCertificates ? t('home.uploadCertificates') : `${expiring} ${t('home.certExpiringSuffix')}`}</Text>
         </PressBounce>}
+        </ActivationBoundary>
       </ScrollView>
     </View>
   );

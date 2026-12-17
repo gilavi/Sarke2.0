@@ -62,13 +62,13 @@ describe('Subscribe', () => {
 });
 
 describe('SubscribeSuccess / SubscribeFail', () => {
-  it('SubscribeSuccess confirms payment', () => {
+  it('SubscribeSuccess refuses an unverified redirect', async () => {
     renderPage(<SubscribeSuccess />, '/subscribe/success');
-    expect(screen.getByText('გადახდა დასრულდა')).toBeInTheDocument();
+    expect(await screen.findByText('პროფილის აქტივაცია ვერ მოხერხდა, სცადეთ თავიდან.')).toBeInTheDocument();
   });
 
-  it('SubscribeFail shows the failure message', () => {
+  it('SubscribeFail shows the failure message', async () => {
     renderPage(<SubscribeFail />);
-    expect(screen.getByText('გადახდა ვერ მოხერხდა')).toBeInTheDocument();
+    expect(await screen.findByText('პროფილის აქტივაცია ვერ მოხერხდა, სცადეთ თავიდან.')).toBeInTheDocument();
   });
 });

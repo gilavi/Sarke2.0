@@ -385,6 +385,18 @@ deno_version = 2
 [functions.bog-payment-callback]
 verify_jwt = false
 
+# JWT validation lives in auth.getUser; redemption uses a single-use random code.
+[functions.create-activation-order]
+verify_jwt = false
+[functions.activation-callback]
+verify_jwt = false
+[functions.activation-status]
+verify_jwt = false
+[functions.checkout-session]
+verify_jwt = false
+[functions.redeem-checkout-session]
+verify_jwt = false
+
 # Public marketing-site support chatbot. Visitors are unauthenticated (no JWT),
 # so JWT verification is disabled; abuse is mitigated inside the function
 # (cheap model, small max_tokens, input cap, per-IP throttle).

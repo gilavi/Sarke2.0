@@ -40,7 +40,7 @@ export function PriceTeaser() {
             <DotGrid id="price-pro-dots" className="pointer-events-none absolute inset-0 h-full w-full text-white/[0.14]" />
             <div className="relative">
               <p className="text-sm font-semibold text-white/80 uppercase tracking-wide mb-1">PRO</p>
-              <p className="text-4xl font-black mb-5">₾19<span className="text-sm font-normal text-white/80"> / თვეში</span></p>
+              <p className="text-4xl font-black mb-5">₾0.50<span className="text-sm font-normal text-white/80"> / 30 დღე</span></p>
               <p className="text-sm leading-relaxed text-white/90">შეუზღუდავი PDF, ისტორია და პრიორიტეტული მხარდაჭერა.</p>
             </div>
           </div>

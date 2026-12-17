@@ -754,6 +754,27 @@ export interface Order {
   updatedAt: string;
 }
 
+/** Server-owned payment order. Authenticated clients can read only their orders. */
+export interface ActivationOrder {
+  id: string;
+  user_id: string;
+  bog_order_id: string | null;
+  amount_tetri: number;
+  currency: string;
+  status: 'pending' | 'success' | 'failed' | 'refunded';
+  granted_at: string | null;
+  active_until: string | null;
+  created_at: string;
+}
+
+/** Server-only record; never exposed to app/database clients. */
+export interface CheckoutHandoff {
+  code_hash: string;
+  user_id: string;
+  expires_at: string;
+  created_at: string;
+}
+
 export const ORDER_DOCUMENT_TYPE_LABEL: Record<OrderDocumentType, string> = {
   labor_safety_specialist: 'შრომის უსაფრთხოების სპეციალისტის დანიშვნა',
   alcohol_control: 'ალკოჰოლური და ნარკოტიკული თრობის კონტროლი',

@@ -4,6 +4,12 @@ Single source of truth for the BOG payment / subscription flow shared by the mob
 
 ## Pricing
 
+**Current Android/web activation flow (2026-12-17): 0.50 GEL for 30 calendar
+days, one-time payment.** See [PROFILE_ACTIVATION.md](PROFILE_ACTIVATION.md) for
+the new endpoints, one-time session handoff, verification, access gate and tests.
+The endpoint/price notes below describe the retained legacy flow only; do not
+use them for the current web checkout.
+
 - **Hubble Pro:** ₾1 / month (testing rate as of 2026-06-11 — change back to ₾19 before full launch). Charged via Bank of Georgia (BOG) e-commerce.
 - **Free tier:** `PDF_FREE_LIMIT = 30` lifetime PDFs (intentionally generous during soft launch — tighten when BOG payment is fully approved).
 

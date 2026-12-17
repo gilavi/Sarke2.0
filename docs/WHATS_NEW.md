@@ -1,5 +1,12 @@
 # What's New — Hubble Changelog
 
+## 2026-12-17 — Android profile activation and bank checkout
+
+- Dismissible activation modal, Home browsing and permitted More settings.
+- Same-account web handoff without permanent credentials in URLs.
+- 0.50 GEL / 30 days, bank receipt verification, idempotent grants and plan expiry.
+- See [activation notes](PROFILE_ACTIVATION.md) for validation and rollout.
+
 ## 2026-12-17 — Android Hubble launch animation
 
 - Orange particles assemble into the Hubble logo, then fade into login or the

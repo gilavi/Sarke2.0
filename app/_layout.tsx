@@ -16,6 +16,8 @@ import { HOME_FONTS } from '../features/android-home/homeFonts';
 import { BottomSheetProvider } from '../components/BottomSheet';
 import { Skeleton } from '../components/Skeleton';
 import { SessionProvider, useSession } from '../lib/session';
+import { ActivationProvider } from '../features/activation/ActivationProvider';
+import { ActivationRoute } from '../features/activation/ActivationRoute';
 import { flushPendingSignatures } from '../lib/signatures';
 import { flushPendingPdfUploads } from '../lib/pdfUploadQueue';
 import { TERMS_VERSION } from '../lib/terms';
@@ -206,6 +208,7 @@ function AuthGate() {
 
   return (
     <Stack
+      screenLayout={({ route, children }) => <ActivationRoute name={route.name}>{children}</ActivationRoute>}
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: theme.colors.background },
@@ -256,12 +259,14 @@ export default function RootLayout() {
                   <BottomSheetProvider>
                     <OfflineProvider>
                       <SessionProvider>
+                        <ActivationProvider>
                         <ThemedStatusBar />
                         <ErrorBoundary>
                           <StartupGate>
                             {fontsLoaded ? <AuthGate /> : <FontsLoadingFallback />}
                           </StartupGate>
                         </ErrorBoundary>
+                        </ActivationProvider>
                       </SessionProvider>
                     </OfflineProvider>
                   </BottomSheetProvider>

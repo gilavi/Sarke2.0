@@ -1,5 +1,9 @@
 # AI Agent Briefing — Hubble
 
+> Android profile activation: see [flow and deployment notes](PROFILE_ACTIVATION.md).
+> New 0.50 GEL / 30-day checkout uses one-time same-user web handoffs and atomic
+> bank-verified grants. Do not publish the mobile gate before checkout is live.
+
 > Android launch now has an offline particle-to-logo intro. `features/startup`
 > owns the finite overlay; session/fonts/router mount concurrently underneath.
 > See [startup notes](ANDROID_STARTUP_INTRO.md). Native splash/iOS are unchanged.

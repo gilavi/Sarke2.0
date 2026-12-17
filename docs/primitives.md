@@ -29,6 +29,11 @@ The single most common bug pattern in this repo (see [BUG_REPORT.md](reports/BUG
 
 ## Primary action button
 
+Profile activation: `features/activation` owns the Android access decision,
+modal and route/Home boundaries. `web-app/src/lib/checkout.ts` owns authenticated
+checkout requests and one-time handoff redemption. Do not pass access/refresh
+tokens in URLs or treat payment redirect parameters as an entitlement.
+
 One component: [`components/primitives/Button.tsx`](../components/primitives/Button.tsx), re-exported from `components/ui`.
 
 Use `<Button variant="primary" size="lg" title="..." onPress={...} style={{ width: '100%' }} />` for all full-width CTA / bottom-of-screen action buttons. Shape is pill (radius 1000), text is black, background is `theme.colors.accent` (orange).

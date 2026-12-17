@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { ActivationRoute } from '../../features/activation/ActivationRoute';
+import { useActivation } from '../../features/activation/ActivationProvider';
 import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { A11yText as Text } from '../../components/primitives/A11yText';
 import { Tabs } from 'expo-router';
@@ -134,6 +136,7 @@ function MoreTabAvatar({
 }
 
 export default function TabsLayout() {
+  const access = useActivation();
   const insets = useSafeAreaInsets();
   const bottomInset = Math.max(insets.bottom, 8);
   const { theme, isDark } = useTheme();
@@ -161,6 +164,10 @@ export default function TabsLayout() {
       <OfflineBanner />
       <SafeAreaInsetsContext.Provider value={adjustedInsets}>
       <Tabs
+        screenLayout={({ route, children }) => <ActivationRoute name={route.name}>{children}</ActivationRoute>}
+        screenListeners={({ route }) => ({ tabPress: event => {
+          if (access.locked && !['home', 'more'].includes(route.name)) { event.preventDefault(); access.prompt(); }
+        } })}
         screenOptions={({ route }) => {
           const config = TAB_CONFIG[route.name as keyof typeof TAB_CONFIG];
           return {

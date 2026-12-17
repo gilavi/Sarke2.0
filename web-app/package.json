@@ -6,7 +6,7 @@
   "description": "Hubble web app — desktop dashboard hosted on GitHub Pages, sharing the Hubble Supabase backend with the Expo mobile app.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b; vite build",
+    "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "node scripts/check-no-shadows.mjs && eslint .",

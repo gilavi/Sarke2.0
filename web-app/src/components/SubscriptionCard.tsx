@@ -144,7 +144,7 @@ export function SubscriptionCard() {
           onClick={() => navigate('/subscribe')}
           className="shrink-0 flex items-center gap-1 text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
         >
-          განახლება ₾19/თვე <ArrowRight size={13} />
+          განახლება ₾0.50 / 30 დღე <ArrowRight size={13} />
         </button>
       </Paper>
     );

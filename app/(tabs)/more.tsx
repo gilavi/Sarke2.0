@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import {
   Alert,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -31,9 +32,7 @@ import {
 import { useToast } from '../../lib/toast';
 import { useTheme, type Theme } from '../../lib/theme';
 import { CustomDropdown } from '../../components/ui/CustomDropdown';
-import { usePdfUsage, useInvalidatePdfUsage, type PdfUsage } from '../../lib/usePdfUsage';
-import { formatShortDate } from '../../lib/formatDate';
-import { supabase } from '../../lib/supabase';
+import { usePdfUsage } from '../../lib/usePdfUsage';
 
 import { a11y } from '../../lib/accessibility';
 import { useTranslation } from 'react-i18next';
@@ -41,8 +40,13 @@ import { saveLanguage } from '../../lib/i18n';
 import i18n from '../../lib/i18n';
 import { REGULATIONS } from '../../lib/regulations';
 import { relativeTime } from '../../lib/homeUtils';
-import { PAYMENT_STATUS_COLORS } from '../../lib/statusColors';
-import type { PaymentRecord, Project, Qualification, Template } from '../../types/models';
+
+import { PaymentHistoryCard } from '../../features/more/PaymentHistoryCard';
+import { SubscriptionSection } from '../../features/more/SubscriptionSection';
+import { HubTile } from '../../features/more/HubTile';
+import { getStyles } from '../../features/more/styles';
+import { PlanCard } from '../../features/activation/PlanCard';
+import { useActivation } from '../../features/activation/ActivationProvider';
 
 export default function MoreScreen() {
   const { theme, isDark, mode, setMode } = useTheme();
@@ -50,7 +54,12 @@ export default function MoreScreen() {
   const styles = useMemo(() => getStyles(theme), [theme]);
 
   const { state, signOut } = useSession();
-  const router = useRouter();
+  const navigator = useRouter();
+  const access = useActivation();
+  const router = { push: (href: Parameters<typeof navigator.push>[0]) => {
+    if (href === '/profile' || String(href).startsWith('/terms')) navigator.push(href);
+    else access.guard(() => navigator.push(href));
+  } };
   const toast = useToast();
   const [langPickerOpen, setLangPickerOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -122,6 +131,7 @@ export default function MoreScreen() {
         refreshControl={
           <RefreshControl
             queries={[countsQ, certsQ, templatesQ, projectsQ, paymentHistoryQ]}
+            onRefresh={async () => { await access.refresh(); }}
           />
         }
       >
@@ -147,13 +157,8 @@ export default function MoreScreen() {
           </View>
         </Card>
 
-        {/* Subscription status (read-only - no purchase UI, Apple guideline 3.1.1) */}
-        <SubscriptionSection pdfUsage={pdfUsage} />
+        {Platform.OS === 'android' ? <PlanCard /> : <SubscriptionSection pdfUsage={pdfUsage} />}
 
-        {/* Payment history - renders only when records exist (web-side
-            purchases). Free accounts and App Review see no payment surfaces
-            at all (guideline 3.1.1); the VAT-invoices scaffold was removed
-            with the purchase UI. */}
         <PaymentHistoryCard records={paymentHistoryQ.data ?? []} />
 
         {/* Hub tiles */}
@@ -287,363 +292,3 @@ export default function MoreScreen() {
 
 // Status badge colours come from the canonical semantic palette
 // (lib/statusColors.ts PAYMENT_STATUS_COLORS) — never inline iOS system hexes.
-
-function PaymentHistoryCard({ records }: { records: PaymentRecord[] }) {
-  const { theme } = useTheme();
-  const { t } = useTranslation();
-  const s = useMemo(() => getStyles(theme), [theme]);
-  // No records (the common case - payments happen on the web platform):
-  // render nothing rather than an empty "payment history" card.
-  if (records.length === 0) return null;
-
-  const STATUS_LABEL: Record<PaymentRecord['status'], string> = {
-    success: t('more.paymentStatusPaid'),
-    pending: t('more.paymentStatusPending'),
-    failed: t('more.paymentStatusFailed'),
-    refunded: t('more.paymentStatusRefunded'),
-  };
-
-  return (
-    <Card style={{ marginHorizontal: 16 }}>
-      <Text style={s.sectionHeader}>{t('more.paymentHistory')}</Text>
-      <View style={{ gap: 0 }}>
-        {records.map((rec, idx) => (
-          <View key={rec.id}>
-            {idx > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: theme.colors.hairline, marginLeft: 0 }} />}
-            <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, gap: 10 }}>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 14, fontWeight: '500', color: theme.colors.ink }}>
-                  {rec.amount != null ? `${rec.amount} ${rec.currency ?? ''}` : '-'}
-                </Text>
-                <Text style={{ fontSize: 12, color: theme.colors.inkSoft, marginTop: 2 }}>
-                  {formatShortDate(rec.created_at)}
-                </Text>
-              </View>
-              <View style={{
-                backgroundColor: `${PAYMENT_STATUS_COLORS[rec.status]}20`,
-                borderRadius: 6,
-                paddingHorizontal: 8,
-                paddingVertical: 3,
-              }}>
-                <Text style={{ fontSize: 12, fontWeight: '600', color: PAYMENT_STATUS_COLORS[rec.status] }}>
-                  {STATUS_LABEL[rec.status]}
-                </Text>
-              </View>
-            </View>
-          </View>
-        ))}
-      </View>
-    </Card>
-  );
-}
-
-// ───────── SUBSCRIPTION SECTION ─────────
-
-function SubscriptionSection({ pdfUsage }: { pdfUsage: PdfUsage | undefined }) {
-  const { theme } = useTheme();
-  const { t } = useTranslation();
-  const toast = useToast();
-  const s = useMemo(() => getStyles(theme), [theme]);
-  const invalidatePdfUsage = useInvalidatePdfUsage();
-  const { state } = useSession();
-
-  if (!pdfUsage) return null;
-
-  const { status, count, limit, expiresAt } = pdfUsage;
-
-  const confirmCancel = () => {
-    const until = expiresAt ? formatShortDate(expiresAt) : null;
-    const userId = state.status === 'signedIn' ? state.session.user.id : null;
-    Alert.alert(
-      t('more.cancelSubTitle'),
-      until
-        ? t('more.cancelSubBodyUntil', { until })
-        : t('more.cancelSubBody'),
-      [
-        { text: t('common.back'), style: 'cancel' },
-        {
-          text: t('common.cancel'),
-          style: 'destructive',
-          onPress: async () => {
-            if (!userId) {
-              toast.error(t('more.sessionMissing'));
-              return;
-            }
-            try {
-              const { error } = await supabase.rpc('cancel_subscription', { user_id: userId });
-              if (error) throw error;
-              invalidatePdfUsage();
-              toast.success(until ? t('more.cancelSubSuccessUntil', { until }) : t('more.cancelSubSuccess'));
-            } catch (e) {
-              console.error('cancel_subscription failed:', e);
-              toast.error(t('errors.deleteFailed'));
-            }
-          },
-        },
-      ],
-    );
-  };
-
-  return (
-    <View style={{ marginHorizontal: 16, gap: 0 }}>
-      {/* Section label - "გეგმა" (plan), not "გამოწერა" (subscription): accurate
-          for free users and keeps the More tab free of purchase vocabulary
-          (Apple guideline 3.1.1). */}
-      <Text style={[s.sectionHeader, { marginBottom: 8 }]}>{t('more.planSection')}</Text>
-
-      {status === 'active' ? (
-        <Card style={{ gap: 12 }}>
-          {/* PRO badge row */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={s.proBadge}>
-              <Text style={s.proBadgeText}>PRO ✓</Text>
-            </View>
-            <Text style={{ fontSize: 15, fontWeight: '700', color: theme.colors.ink }}>Hubble Pro</Text>
-          </View>
-
-          {/* Expiry */}
-          {expiresAt && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <CalendarDays size={15} color={theme.colors.inkSoft} strokeWidth={1.5} />
-              <Text style={{ fontSize: 13, color: theme.colors.inkSoft }}>
-                {t('more.proActiveUntil', { date: formatShortDate(expiresAt) })}
-              </Text>
-            </View>
-          )}
-
-          {/* Perk line */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Infinity size={15} color={theme.colors.inkSoft} strokeWidth={1.5} />
-            <Text style={{ fontSize: 13, color: theme.colors.inkSoft }}>{t('more.unlimitedPdf')}</Text>
-          </View>
-
-          {/* Cancel link */}
-          <Pressable
-            onPress={confirmCancel}
-            hitSlop={8}
-            style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, alignSelf: 'flex-start' })}
-            {...a11y(t('more.cancelSub'), undefined, 'button')}
-          >
-            <Text style={{ fontSize: 13, color: theme.colors.danger, fontWeight: '600' }}>
-              {t('more.cancelSub')}
-            </Text>
-          </Pressable>
-        </Card>
-      ) : status === 'expired' ? (
-        <Card style={{ gap: 12 }}>
-          {/* Expired amber banner */}
-          <View style={[s.expiredBanner]}>
-            <TriangleAlert size={16} color={theme.colors.warn} strokeWidth={1.5} />
-            <Text style={[s.expiredBannerText]}>{t('more.proExpired')}</Text>
-          </View>
-
-          {/* PDF usage */}
-          <View style={{ gap: 6 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 13, color: theme.colors.inkSoft }}>{t('more.pdfUsage')}</Text>
-              <Text style={{ fontSize: 13, fontWeight: '600', color: theme.colors.warn }}>
-                {`${count} / ${limit}`}
-              </Text>
-            </View>
-            <ProgressBar value={count} max={limit} locked />
-          </View>
-        </Card>
-      ) : (
-        /* free */
-        <Card style={{ gap: 12 }}>
-          {/* Plan label + count */}
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={{ fontSize: 14, fontWeight: '600', color: theme.colors.ink }}>{t('more.freePlan')}</Text>
-            <Text style={{ fontSize: 13, color: count >= limit ? theme.colors.warn : theme.colors.inkSoft }}>
-              {t('more.pdfUsed', { count, limit })}
-            </Text>
-          </View>
-
-          <ProgressBar value={count} max={limit} locked={count >= limit} />
-        </Card>
-      )}
-    </View>
-  );
-}
-
-function ProgressBar({ value, max, locked }: { value: number; max: number; locked: boolean }) {
-  const { theme } = useTheme();
-  const pct = `${Math.min(100, Math.round((value / max) * 100))}%` as const;
-  return (
-    <View style={{ height: 6, backgroundColor: theme.colors.surfaceSecondary, borderRadius: 3, overflow: 'hidden' }}>
-      <View style={{
-        width: pct,
-        height: '100%',
-        backgroundColor: locked ? theme.colors.warn : theme.colors.accent,
-        borderRadius: 3,
-      }} />
-    </View>
-  );
-}
-
-// ───────── HELPERS ─────────
-
-function HubTile({
-  title,
-  icon,
-  tint,
-  bg,
-  primary,
-  secondary,
-  badge,
-  onPress,
-}: {
-  title: string;
-  icon: LucideIcon;
-  tint: string;
-  bg: string;
-  primary: string | null;
-  secondary: string | null;
-  badge?: string;
-  onPress: () => void;
-}) {
-  const { theme } = useTheme();
-  const { t } = useTranslation();
-  const styles = useMemo(() => getStyles(theme), [theme]);
-  return (
-    <Pressable onPress={onPress} style={styles.hubTileWrap} {...a11y(title, t('a11y.navigate'), 'button')}>
-      <Card style={{ gap: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-          <View style={[styles.tileIcon, { backgroundColor: bg }]}>
-            {(() => { const IconComp = icon; return <IconComp size={20} color={tint} strokeWidth={1.5} />; })()}
-          </View>
-          {badge ? (
-            <Badge variant="warning" size="sm">{badge}</Badge>
-          ) : null}
-        </View>
-        {primary === null ? (
-          <Skeleton width={40} height={28} />
-        ) : (
-          <Text style={{ fontSize: 28, fontWeight: '900', fontFamily: theme.typography.fontFamily.display, color: theme.colors.ink }}>{primary}</Text>
-        )}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text style={{ fontWeight: '600', color: theme.colors.ink }}>{title}</Text>
-            {secondary === null ? (
-              <Skeleton width={'70%'} height={11} />
-            ) : (
-              <Text style={{ fontSize: 11, color: theme.colors.inkSoft }} numberOfLines={1}>{secondary}</Text>
-            )}
-          </View>
-          <ChevronRight size={14} color={theme.colors.inkFaint} strokeWidth={1.5} />
-        </View>
-      </Card>
-    </Pressable>
-  );
-}
-
-function getStyles(theme: Theme) {
-  return StyleSheet.create({
-    grid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      paddingHorizontal: 16,
-      gap: 12,
-    },
-    hubTileWrap: {
-      width: '48%',
-    },
-    tileIcon: {
-      width: 44,
-      height: 44,
-      borderRadius: 12,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    settingsCard: {
-      backgroundColor: theme.colors.card,
-      borderRadius: 16,
-      borderWidth: 1,
-      borderColor: theme.colors.hairline,
-      overflow: 'hidden',
-      marginBottom: 24,
-      paddingVertical: 8,
-    },
-    settingsHeader: {
-      fontSize: 13,
-      fontWeight: '700',
-      color: theme.colors.inkSoft,
-      textTransform: 'uppercase',
-      letterSpacing: 0.8,
-      paddingHorizontal: 16,
-      paddingTop: 8,
-      paddingBottom: 4,
-    },
-    settingsSectionTitle: {
-      fontSize: 20,
-      fontWeight: '800',
-      fontFamily: theme.typography.fontFamily.display,
-      color: theme.colors.ink,
-      paddingHorizontal: 16,
-      marginBottom: 10,
-    },
-    settingsRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      paddingHorizontal: 16,
-      paddingVertical: 18,
-    },
-    settingsLabel: {
-      flex: 1,
-      fontSize: 15,
-      fontWeight: '500',
-      color: theme.colors.ink,
-    },
-    divider: {
-      height: StyleSheet.hairlineWidth,
-      backgroundColor: theme.colors.hairline,
-      marginLeft: 46,
-    },
-    sectionHeader: {
-      fontSize: 13,
-      fontWeight: '700',
-      color: theme.colors.inkFaint,
-      textTransform: 'uppercase' as const,
-      letterSpacing: 0.6,
-      marginBottom: 4,
-    },
-    proBadge: {
-      backgroundColor: theme.colors.semantic.successSoft,
-      borderRadius: 8,
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-    },
-    proBadgeText: {
-      fontSize: 13,
-      fontWeight: '800',
-      color: theme.colors.semantic.success,
-      letterSpacing: 0.3,
-    },
-    expiredBanner: {
-      flexDirection: 'row' as const,
-      alignItems: 'center' as const,
-      gap: 6,
-      backgroundColor: theme.colors.warnSoft,
-      borderRadius: 8,
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-    },
-    expiredBannerText: {
-      fontSize: 13,
-      fontWeight: '700',
-      color: theme.colors.warn,
-    },
-    emptyScaffold: {
-      alignItems: 'center' as const,
-      paddingVertical: 24,
-      gap: 8,
-    },
-    emptyScaffoldText: {
-      fontSize: 13,
-      color: theme.colors.inkFaint,
-      textAlign: 'center' as const,
-      lineHeight: 19,
-    },
-  });
-}
