@@ -71,3 +71,28 @@ entry points retain their existing zoom. Device checked light/dark themes, map
 opening/pan, edit sheet open/close without saving, full document expansion,
 existing equipment detail and company-prefilled template picker.
 
+
+## Final published and device-verified release
+
+- Published: 2026-12-17T13:36:11.874Z, Android production/runtime 1.2.2.
+- Group: 1163fe2f-498d-4ad4-9a61-05aa92cfaf2a.
+- Update: 01a28437-b062-73de-9694-26a784ee1127.
+- Source: b5d03748; bundle entry-cda4a58a0702ae35f4496b0c5f8fd641.hbc.
+- Production manifest returned HTTP 200 with this exact update ID; export audit
+  confirmed final safe-area, neighborhood zoom and saved-checklist text fixes.
+- Attached HONOR Android 16 downloaded the final update; after authorized ADB
+  force-stop/cold-start, its new solid hero buttons and full checklist questions
+  were visually confirmed. ADB restart permission succeeded on this turn.
+- Verified both themes, horizontal seven-action rail, company context in the
+  inspection picker, full Bobcat title, genuine reminder/overdue count, recent
+  documents, full record expansion and completed equipment record navigation.
+- Final on-device screenshots confirm full saved-act questions and full multiline
+  address, street-level interactive map and zoom, and company scrolling beneath
+  a clear system status bar. Report empty state is correct for this account.
+- No FATAL EXCEPTION or ReactNativeJS errors in final process logs (PID 907).
+- Restored the original light appearance. No records, signatures or PDFs were
+  created/modified during QA. Risk/PPE creation paths were verified with mocked
+  mutations in tests rather than creating live drafts.
+- 69 targeted tests passed; final TypeScript/primitives/token lint passed.
+- Screenshots and export/manifest diagnostics are local under
+  `%LOCALAPPDATA%/SarkeDiagnostics/20261217`; not committed with account data.
