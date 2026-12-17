@@ -95,7 +95,7 @@ Video revision export: `%TEMP%\sarke-home-video-20261217`. Earlier
 be used for this revision. No EAS update/build/submit has been requested.
 
 ## Full Android Home release — 2026-12-17
-The full Home/icon/font/inspection-artwork update is now being prepared for
+The full Home/icon/font/inspection-artwork update is published and phone-tested on
 Android production runtime 1.2.2, including the verified OSM map fixes. Earlier
-local-only status below is historical. Current validation/publication/device
+local-only status elsewhere in this document is historical. Current validation/publication/device
 results: docs/ANDROID_HOME_RELEASE_20261217.md. 126 focused tests and lint pass.

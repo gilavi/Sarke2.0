@@ -1,6 +1,6 @@
 # Android Home release — 2026-12-17
 
-Status: prepared for publication; device verification pending.
+Status: published to Android production and smoke-tested on the connected phone.
 
 ## Scope
 
@@ -32,7 +32,11 @@ Local node_modules junction is dependency-only; application source is isolated.
 - 126 focused tests pass across 16 files: Home typography/activity/navigation,
   risk/PPE creation, inspection avatars/routing, photo-picker bus, auth pause
   expiry/layout and Android map configuration/bridge/static tiles.
-- Android bundle and source-map inspection: pending export completion.
+- Android export passed: entry-533118aadcf8a161c451165c3cdd21a1.hbc,
+  7,810,356 bytes, 54 assets. Seven Home PNGs, seven inspection JPGs and four
+  Noto TTFs are included. Source inspection confirms Android Home routing and
+  the safe maps shim, with no native react-native-maps implementation, Syncthing
+  conflict sources or expired auth-pause timestamp bundled.
 
 ## Device checklist
 
@@ -53,4 +57,40 @@ creation, photo upload and final PDF submission are outside this smoke check.
 
 ## Publication / device results
 
-Pending.
+- Published 2026-12-17 12:27:57 UTC from source commit
+  `295c87375bc195a293f143796733981ea9218275`.
+- Update group: `2bde2b9b-d44e-4fc4-9c69-46680e02f002`.
+- Android update: `01a283f9-36a8-7698-b0b4-db7c23239dae`.
+- Expo production manifest returned HTTP 200 and this update ID for Android
+  runtime 1.2.2. Phone logged DownloadComplete and isUpdatePending before the
+  second restart; the redesigned Home and new assets then appeared.
+- HONOR MTN-NX1 / Android 16, approximately 16:30–16:36 local: all seven action
+  entry screens opened and returned successfully. Report, briefing and incident
+  forms opened for the sole project; risk/PPE/docs opened project selection.
+  No Continue/save/submit operation that creates a record was used.
+- Seven supplied inspection photos were visually checked in the template grid.
+  Drafts remained empty. The existing account shows 12 available system templates;
+  this release did not add/remove template definitions.
+- Home labels keep whole words. This phone uses the responsive three-column
+  layout; four columns remain for wider/default-scale layouts. Fonts, light/dark
+  cards, company count and map backdrop rendered; light mode was restored.
+- Home map modal and project-detail map opened with OSM tiles. Zoom and pan
+  responded. Company list/detail, history and reports empty state, calendar,
+  More tab and next-tip text transition were exercised.
+- Foreground process 10212 remained alive throughout navigation. Its captured
+  log had zero FATAL EXCEPTION, ANR or E ReactNativeJS entries. A final intentional
+  cold restart started process 13214 and displayed the new Home again, with zero
+  fatal/ReactNativeJS errors. This is a short device smoke check, not a guarantee
+  against all future crashes or a full end-to-end business-flow test.
+- Final record creation, signing, photo upload, PDF generation/submission and
+  prolonged offline/background behavior were not tested against real user data.
+  The 500 ms animation schedule is covered by source checks; exact on-device
+  timing was not measured frame-by-frame.
+- Evidence is stored locally under
+  `C:\Users\Medisoni\AppData\Local\SarkeDiagnostics\20261217`: publication JSON,
+  bundle verification JSON, light/dark Home and inspection/map screenshots,
+  foreground-session and final-restart logs. These device artifacts are not
+  committed because they may contain account/project information.
+
+Rollback baseline if a production regression is reported: previous maps-only
+group `732ef045-18d0-4a88-b912-f67daa2a4543`, runtime 1.2.2, Android only.
