@@ -1,5 +1,8 @@
 # What's New — Hubble Changelog
 
+> 2026-12-17: new 0.50 GEL / 30-day verified checkout and Android profile
+> activation. See [current flow](PROFILE_ACTIVATION.md); prior prices are legacy.
+
 **Updated:** 2026-07-10 | Branch: `main`
 
 ---

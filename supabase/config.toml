@@ -423,3 +423,19 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 # declarative_schema_path = "./database"
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
+
+# Profile activation endpoints validate auth inside the handler.
+[functions.checkout-session]
+verify_jwt = false
+
+[functions.redeem-checkout-session]
+verify_jwt = false
+
+[functions.create-activation-order]
+verify_jwt = false
+
+[functions.activation-status]
+verify_jwt = false
+
+[functions.activation-callback]
+verify_jwt = false

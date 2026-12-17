@@ -46,6 +46,11 @@ describe('ProjectMap', () => {
 });
 
 describe('WelcomeModal', () => {
+  it.each(['/subscribe', '/subscribe/success', '/subscribe/fail'])('does not cover checkout at %s', path => {
+    render(<MemoryRouter initialEntries={[path]}><WelcomeModal /></MemoryRouter>);
+    expect(screen.queryByText('მოგესალმებით Hubble-ში')).not.toBeInTheDocument();
+    expect(localStorage.getItem('hubble-welcome-seen')).toBeNull();
+  });
   it('opens for a fresh session and shows the first step', () => {
     renderInRouter(<WelcomeModal />);
     expect(screen.getByText('მოგესალმებით Hubble-ში')).toBeInTheDocument();

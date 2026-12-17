@@ -1,5 +1,8 @@
 # Payments — Hubble Pro subscriptions
 
+> 2026-12-17: new 0.50 GEL / 30-day verified checkout and Android profile
+> activation. See [current flow](PROFILE_ACTIVATION.md); prior prices are legacy.
+
 Single source of truth for the BOG payment / subscription flow shared by the mobile app and the `web-app/` dashboard.
 
 ## Pricing

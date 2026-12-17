@@ -1,81 +1,74 @@
-/**
- * Subscribe page - covers the auth error branch + the payment-error branch.
- * Currently 41%; this picks up the cases the simple mount test misses.
- */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, fireEvent, waitFor } from '@/test-utils';
-
-vi.mock('@/lib/supabase', () => ({
-  supabase: {
-    auth: {
-      getSession: vi.fn(),
-      setSession: vi.fn(),
-    },
-    functions: {
-      invoke: vi.fn(),
-    },
-  },
-}));
-
+vi.mock('@/lib/supabase', () => ({ supabase: { auth: { getSession: vi.fn(), verifyOtp: vi.fn() } } }));
+vi.mock('@/lib/checkout', () => ({ checkoutRequest: vi.fn(), redeemCheckout: vi.fn(), appPaymentReturn: vi.fn(() => 'sarke2://payment/fail') }));
 import { supabase } from '@/lib/supabase';
+import { checkoutRequest, redeemCheckout } from '@/lib/checkout';
 import Subscribe from '@/pages/Subscribe';
+import SubscribeResult from '@/pages/SubscribeResult';
 
 function renderPage(path: string) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/subscribe" element={<Subscribe />} />
-        <Route path="/login" element={<div>login-page</div>} />
-      </Routes>
-    </MemoryRouter>,
-  );
+  return render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={[path]}><Routes>
+    <Route path="/subscribe" element={<Subscribe />} />
+    <Route path="/subscribe/success" element={<SubscribeResult />} />
+    <Route path="/login" element={<div>login-page</div>} />
+  </Routes></MemoryRouter></QueryClientProvider>);
 }
-
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session: { access_token: 'test', user: { email: 'test@example.invalid' } } } } as never);
 });
-
-describe('Subscribe - auth states', () => {
-  it('shows the auth error when setSession fails (with at/rt in URL)', async () => {
-    vi.mocked(supabase.auth.setSession).mockResolvedValue({ error: new Error('bad') } as never);
-    renderPage('/subscribe?at=expired&rt=tok');
-    expect(await screen.findByText(/სესიის ვადა გავიდა/)).toBeInTheDocument();
+describe('checkout authentication and exact price', () => {
+  it('rejects legacy permanent tokens in the URL', async () => {
+    renderPage('/subscribe?at=unsafe&rt=unsafe');
+    expect(await screen.findByRole('alert')).toHaveTextContent('სესიის ვადა გავიდა');
+    expect(redeemCheckout).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'გადახდა ₾0.50' })).toBeDisabled();
   });
-
-  it('redirects to /login when no session and no URL token', async () => {
+  it('redirects signed-out web users to login', async () => {
     vi.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session: null } } as never);
     renderPage('/subscribe');
     expect(await screen.findByText('login-page')).toBeInTheDocument();
   });
-
-  it('shows the Pro plan when getSession returns a session', async () => {
-    vi.mocked(supabase.auth.getSession).mockResolvedValue({
-      data: { session: { access_token: 'x' } },
-    } as never);
-    renderPage('/subscribe');
-    expect(await screen.findByText('Hubble Pro')).toBeInTheDocument();
-    expect(screen.getByText('შეუზღუდავი PDF გენერაცია')).toBeInTheDocument();
-    // Price-agnostic: the amount is ₾1 during the test-price window and ₾19
-    // at launch - the test must survive the flip (docs/payments.md).
-    expect(screen.getByRole('button', { name: /გადახდა ₾\d+/ })).toBeInTheDocument();
+  it('redeems a one-time mobile code and displays 0.50 GEL for 30 days', async () => {
+    vi.mocked(redeemCheckout).mockResolvedValue();
+    renderPage('/subscribe?mobile=1&code=one-time');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'გადახდა ₾0.50' })).toBeEnabled());
+    expect(redeemCheckout).toHaveBeenCalledWith('one-time');
+    expect(screen.getByText('სრული წვდომა — 30 კალენდარული დღე')).toBeInTheDocument();
+    expect(screen.getByText(/ავტომატურად არ ჩამოგეჭრებათ/)).toBeInTheDocument();
   });
-
-  it('clicking "გადახდა" with a bad session shows the pay error', async () => {
-    vi.mocked(supabase.auth.getSession).mockResolvedValue({
-      data: { session: { access_token: 'x' } },
-    } as never);
-    // No URL params → handlePay uses getSession; mock that path to fail.
-    vi.mocked(supabase.auth.setSession).mockResolvedValue({
-      data: { session: null }, error: null,
-    } as never);
-    renderPage('/subscribe');
-    const payBtn = await screen.findByRole('button', { name: /გადახდა ₾\d+/ });
-    fireEvent.click(payBtn);
-    // After clicking, payStatus → "creating" or → "error". Just verify the button
-    // changed state - disabled + state was set.
-    await waitFor(() => {
-      expect(payBtn).toBeDisabled();
-    });
+  it('keeps payment disabled after an expired handoff', async () => {
+    vi.mocked(redeemCheckout).mockRejectedValue(new Error('expired code'));
+    renderPage('/subscribe?mobile=1&code=expired');
+    expect(await screen.findByRole('alert')).toHaveTextContent('expired code');
+    expect(screen.getByRole('button', { name: 'გადახდა ₾0.50' })).toBeDisabled();
+  });
+  it('shows a retryable error when the bank endpoint fails', async () => {
+    vi.mocked(checkoutRequest).mockRejectedValue(new Error('bank unavailable'));
+    renderPage('/subscribe?mobile=1');
+    const pay = screen.getByRole('button', { name: 'გადახდა ₾0.50' });
+    await waitFor(() => expect(pay).toBeEnabled()); fireEvent.click(pay);
+    expect(await screen.findByRole('alert')).toHaveTextContent('bank unavailable');
+    expect(checkoutRequest).toHaveBeenCalledWith('create-activation-order', { mobile: true });
+  });
+});
+describe('verified return', () => {
+  it('does not grant success just because the success URL was opened', async () => {
+    renderPage('/subscribe/success');
+    expect(await screen.findByText('პროფილის აქტივაცია ვერ მოხერხდა, სცადეთ თავიდან.')).toBeInTheDocument();
+    expect(screen.queryByText('პროფილი გააქტიურდა')).not.toBeInTheDocument();
+  });
+  it('shows success only after server confirmation', async () => {
+    vi.mocked(checkoutRequest).mockResolvedValue({ status: 'success' });
+    renderPage('/subscribe/success?order=00000000-0000-4000-8000-000000000001');
+    expect(await screen.findByText('პროფილი გააქტიურდა')).toBeInTheDocument();
+  });
+  it('does not grant rejected or refunded payments', async () => {
+    vi.mocked(checkoutRequest).mockResolvedValue({ status: 'refunded' });
+    renderPage('/subscribe/success?order=00000000-0000-4000-8000-000000000001');
+    expect(await screen.findByText('პროფილის აქტივაცია ვერ მოხერხდა, სცადეთ თავიდან.')).toBeInTheDocument();
   });
 });

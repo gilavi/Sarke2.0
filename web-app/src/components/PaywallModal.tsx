@@ -68,7 +68,7 @@ export function PaywallModal({ open, onOpenChange, headline }: Props) {
         </ul>
 
         <div className="mt-5">
-          <div className="font-display text-3xl font-extrabold text-neutral-900">₾19 / თვეში</div>
+          <div className="font-display text-3xl font-extrabold text-neutral-900">₾0.50 / 30 დღე</div>
           <div className="mt-1 text-xs text-neutral-500">გამოწერის გაუქმება ნებისმიერ დროს</div>
         </div>
 
