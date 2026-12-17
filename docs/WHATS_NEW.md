@@ -1,5 +1,14 @@
 # What's New — Hubble Changelog
 
+## 2026-12-17 — Android company detail
+
+- Home-matching light/dark company page: real street map hero, company logo and
+  full address, horizontal seven-action rail, actual reminders, recent documents
+  and completed reports. All actions keep the current company selected.
+- Full record management remains accessible from the documents “all” link.
+- Inspection list and checklist text no longer truncates on Android; answer
+  controls sit below the question. See [release notes](ANDROID_COMPANY_REDESIGN.md).
+
 ## 2026-12-17 — Android inspection artwork (local)
 
 - Seven supplied photos replace facade scaffold, harness, large loader,

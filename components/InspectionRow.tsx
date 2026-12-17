@@ -1,5 +1,5 @@
 import { ReactNode, useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { A11yText as Text } from './primitives/A11yText';
 import { InspectionListAvatar } from './InspectionListAvatar';
 import { useTheme, type Theme } from '../lib/theme';
@@ -82,9 +82,9 @@ export function InspectionRow({
           )}
         </View>
         <View style={styles.body}>
-          <Text style={styles.title} numberOfLines={1}>{title}</Text>
+          <Text style={styles.title} numberOfLines={Platform.OS === 'android' ? 0 : 1}>{title}</Text>
           {subtitle ? (
-            <Text style={styles.subtitle} numberOfLines={1}>{subtitle}</Text>
+            <Text style={styles.subtitle} numberOfLines={Platform.OS === 'android' ? 0 : 1}>{subtitle}</Text>
           ) : null}
         </View>
         {trailing != null

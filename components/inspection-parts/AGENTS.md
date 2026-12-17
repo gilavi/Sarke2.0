@@ -1,5 +1,9 @@
 # inspection-parts
 
+Android ChecklistItemRow now displays complete labels/descriptions without line
+limits and puts answer chips below the full-width question (2026-12-17).
+iOS preserves its original horizontal layout and configured line limits.
+
 ## What this module does
 Small, reusable UI pieces used across the generic inspection flows
 and the order-new wizard. Previously named `components/inspection/`;

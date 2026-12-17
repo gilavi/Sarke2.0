@@ -1,5 +1,10 @@
 # AI Agent Briefing — Hubble
 
+> Android company detail now follows the supplied light/dark/video design.
+> Read [company redesign notes](ANDROID_COMPANY_REDESIGN.md) for project-aware
+> actions, genuine reminder data, expanded legacy records and release status.
+> Inspection titles/questions expand fully on Android; no native change.
+
 > Android inspection photos: `InspectionTypeAvatar` resolves the platform artwork
 > module and accepts templateId. Large loader shares `bobcat` but has canonical
 > ID `44444444-4444-4444-4444-444444444444`; never replace the entire bobcat category

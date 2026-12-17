@@ -1,5 +1,18 @@
 # project-detail
 
+## Android company design (2026-12-17)
+
+Android now branches to AndroidCompanyDetail from the existing orchestrator,
+with HomeThemeProvider in `app/projects/[id].android.tsx`. CompanyHero uses real
+OSM image tiles; CompanyActions shares the seven Home images and preserves the
+project ID. CompanyReminders uses real calendar schedules; CompanyDocuments
+uses buildCompanyDocuments to merge completed records. The full original
+sections remain in ProjectRecordSections, expanded by the documents “all” link.
+Existing logo/edit/file/deletion handlers remain in ProjectDetail. iOS retains
+its old hero/actions. Never mount native Google Maps in Android runtime 1.2.2.
+See [company release notes](../../docs/ANDROID_COMPANY_REDESIGN.md).
+
+
 Risk/PPE creation now delegates to `features/risk-assessment/useCreateRiskAssessment.ts`,
 shared with the Android Home company picker; the existing offline/cache path is preserved.
 

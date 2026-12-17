@@ -49,13 +49,8 @@ import { UpcomingSection } from '../../components/projects/UpcomingSection';
 import { getStyles } from './styles';
 import { ProjectArchSvg, useArchAnimation } from './ProjectArchHeader';
 import { useProjectDetailData } from './useProjectDetailData';
-import { InspectionsSection } from './sections/InspectionsSection';
-import { IncidentsSection } from './sections/IncidentsSection';
-import { BriefingsSection } from './sections/BriefingsSection';
-import { ReportsSection } from './sections/ReportsSection';
-import { FilesAndOrdersSection } from './sections/FilesAndOrdersSection';
-import { BreathalyzerSection } from './sections/BreathalyzerSection';
-import { RiskAssessmentSection } from './sections/RiskAssessmentSection';
+import { ProjectRecordSections } from './ProjectRecordSections';
+import { AndroidCompanyDetail } from './AndroidCompanyDetail';
 import { LoadingSkeletonScreen } from './LoadingSkeletonScreen';
 import { ProjectMapModal, useProjectMapModal } from './ProjectMapModal';
 
@@ -75,20 +70,8 @@ export default function ProjectDetail() {
   const { pickPhotosWithAnnotation } = usePhotoPicker();
   const insets = useSafeAreaInsets();
 
-  const {
-    loaded,
-    pending,
-    project, setProject,
-    inspections: allInspections,
-    templates, setTemplates,
-    files, setFiles,
-    incidents,
-    briefings,
-    reports,
-    orders,
-    breathalyzerLogs,
-    riskAssessments,
-  } = useProjectDetailData(id);
+  const data = useProjectDetailData(id);
+  const { loaded, project, setProject, setFiles } = data;
   const queryClient = useQueryClient();
 
   const [filesBusy, setFilesBusy] = useState(false);
@@ -336,6 +319,22 @@ export default function ProjectDetail() {
   // Arch SVG morph + logo entrance animation. See ProjectArchHeader.tsx.
   const { archProps, logoStyle, scrollHandler } = useArchAnimation(loaded);
 
+  const records = <ProjectRecordSections id={id} data={data} onAdd={startNewInspection}
+    onDelete={deleteInspection} onUpload={uploadFile} onOpenFile={openFile} onDeleteFile={deleteFile}
+    filesBusy={filesBusy} listRef={questionnairesRef} />;
+  const editSheet = (<EditProjectSheet
+        visible={editing}
+        project={project}
+        onClose={() => setEditing(false)}
+        onSaved={saved => {
+          setProject(saved);
+          setEditing(false);
+          toast.success(t('projects.saved'));
+        }}
+      />);
+  if (Platform.OS === 'android') return <AndroidCompanyDetail data={data} onEdit={() => setEditing(true)}
+    onLogo={onEditLogo} records={records} editSheet={editSheet} mapState={mapModalState} />;
+
   if (!loaded && !project) {
     return <LoadingSkeletonScreen />;
   }
@@ -472,73 +471,12 @@ export default function ProjectDetail() {
         <UpcomingSection projectId={id} />
 
         {/* ── Sections (flat, flush to the 20px gutter) ── */}
-        <View style={{ paddingHorizontal: 20, gap: 16, paddingTop: 8 }}>
-
-          {/* ── Inspections (generic + equipment) ── */}
-          <View ref={questionnairesRef} collapsable={false} style={styles.sectionCard}>
-            <InspectionsSection
-              id={id}
-              allInspections={allInspections}
-              templates={templates}
-              loading={pending.inspections}
-              onAdd={startNewInspection}
-              onDelete={deleteInspection}
-            />
-          </View>
-
-          {/* ── ინციდენტები ── */}
-          <View style={styles.sectionCard}>
-            <IncidentsSection id={id} incidents={incidents} loading={pending.incidents} />
-          </View>
-
-          {/* ── ინსტრუქტაჟი ── */}
-          <View style={styles.sectionCard}>
-            <BriefingsSection id={id} briefings={briefings} loading={pending.briefings} />
-          </View>
-
-          {/* ── რეპორტები ── (full-bleed rail; rendered without a wrapper View so
-               the rail can scroll edge-to-edge, resting its cards at the gutter) */}
-          <ReportsSection id={id} reports={reports} loading={pending.reports} />
-
-          {/* ── ბრძანებები ── */}
-          <View style={styles.sectionCard}>
-            <FilesAndOrdersSection
-              id={id}
-              files={files}
-              orders={orders}
-              filesBusy={filesBusy}
-              loading={pending.files || pending.orders}
-              onUpload={uploadFile}
-              onOpenFile={openFile}
-              onDeleteFile={deleteFile}
-            />
-          </View>
-
-          {/* ── ჟურნალები ── */}
-          <View style={styles.sectionCard}>
-            <BreathalyzerSection id={id} breathalyzerLogs={breathalyzerLogs} loading={pending.breathalyzer} />
-          </View>
-
-          {/* ── რისკების შეფასება ── */}
-          <View style={styles.sectionCard}>
-            <RiskAssessmentSection id={id} riskAssessments={riskAssessments} loading={pending.riskAssessment} />
-          </View>
-
-        </View>{/* end section cards wrapper */}
+        {records}
 
         </View>{/* end sheet */}
       </Reanimated.ScrollView>
 
-      <EditProjectSheet
-        visible={editing}
-        project={project}
-        onClose={() => setEditing(false)}
-        onSaved={saved => {
-          setProject(saved);
-          setEditing(false);
-          toast.success(t('projects.saved'));
-        }}
-      />
+      {editSheet}
 
       <ProjectMapModal state={mapModalState} />
     </View>

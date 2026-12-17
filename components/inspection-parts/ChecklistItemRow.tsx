@@ -1,5 +1,5 @@
 import { memo, useMemo } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { LucideIcon } from 'lucide-react-native';
 import { A11yText as Text } from '../primitives/A11yText';
@@ -61,8 +61,8 @@ export const ChecklistItemRow = memo(function ChecklistItemRow({
   const styles = useMemo(() => getStyles(theme), [theme]);
 
   return (
-    <View style={styles.row}>
-      <View style={styles.info}>
+    <View style={[styles.row, Platform.OS === 'android' && { flexDirection: 'column', alignItems: 'stretch' }]}>
+      <View style={[styles.info, Platform.OS === 'android' && { flex: 0 }]}>
         <View style={styles.labelRow}>
           {editableLabel ? (
             <TextInput
@@ -74,7 +74,7 @@ export const ChecklistItemRow = memo(function ChecklistItemRow({
             />
           ) : (
             <>
-              <Text style={styles.label} numberOfLines={labelLines}>
+              <Text style={styles.label} numberOfLines={Platform.OS === 'android' ? 0 : labelLines}>
                 {label}
               </Text>
               {onHelp ? <HelpIcon onPress={onHelp} /> : null}
@@ -82,13 +82,13 @@ export const ChecklistItemRow = memo(function ChecklistItemRow({
           )}
         </View>
         {description ? (
-          <Text style={styles.desc} numberOfLines={2}>
+          <Text style={styles.desc} numberOfLines={Platform.OS === 'android' ? 0 : 2}>
             {description}
           </Text>
         ) : null}
       </View>
 
-      <View style={[styles.chips, dense && styles.chipsDense]}>
+      <View style={[styles.chips, dense && styles.chipsDense, Platform.OS === 'android' && { alignSelf: 'flex-end', flexWrap: 'wrap' }]}>
         {options.map(opt => {
           const selected = value === opt.value;
           return (

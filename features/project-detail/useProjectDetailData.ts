@@ -20,6 +20,7 @@
 // setters are gone - swipe-delete now mutates the unified-query cache via
 // queryClient.setQueryData.
 
+import { listLoadState, listsLoadState } from '../../hooks/useListLoadState';
 import { useEffect, useState } from 'react';
 import {
   useBreathalizerLogsByProject,
@@ -105,7 +106,15 @@ export function useProjectDetailData(id: string | undefined) {
     riskAssessment: riskAssessmentsQ.isPending,
   } as const;
 
+  const documentsQueries = [inspectionsQ, templatesQ, briefingsQ, riskAssessmentsQ, ordersQ, incidentsQ];
+  const documentCount = [...inspections, ...briefings, ...riskAssessments, ...orders, ...incidents].filter(x => x.status === 'completed').length;
   return {
+    projectState: listLoadState(projectQ, project ? 1 : 0),
+    documentsState: listsLoadState(documentsQueries, documentCount),
+    documentsError: documentsQueries.some(q => q.isError),
+    reportsState: listLoadState(reportsQ, reports.filter(r => r.status === 'completed').length),
+    reportsError: reportsQ.isError,
+    refresh: () => Promise.all([projectQ, ...documentsQueries, reportsQ, filesQ, breathalyzerLogsQ].map(q => q.refetch())),
     loaded,
     pending,
     project, setProject,
