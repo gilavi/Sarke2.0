@@ -100,6 +100,15 @@ const ENV_TABLE: Record<AppEnv, EnvConfig> = {
 
 const env = ENV_TABLE[resolveAppEnv()];
 
+// Android releases belong to a separate Expo project. Explicitly select it
+// locally; EAS_BUILD_PLATFORM also keeps remote Android builds on that project.
+// Default/iOS config retains its existing project and update URL.
+const isAndroidRelease =
+  process.env.SARKE_PLATFORM === 'android' || process.env.EAS_BUILD_PLATFORM === 'android';
+const easProject = isAndroidRelease
+  ? { owner: 'kitailo0427', id: '14e23efd-e215-4bb7-8ddd-963aa15622da' }
+  : { owner: 'hubble-ge', id: 'ab800403-36c4-4673-8dd8-dfc75b66d14b' };
+
 // --- Guardrails (plan risk R1) ----------------------------------------------
 // 1) Fail closed if the EAS build profile and APP_ENV disagree. EAS sets
 //    EAS_BUILD_PROFILE during `eas build`; a mismatch would otherwise ship a
@@ -126,14 +135,15 @@ if (env.appEnv !== 'production' && (!env.supabaseUrl || !env.supabaseAnonKey)) {
 const config: ExpoConfig = {
   name: env.name,
   slug: 'sarke2',
-  version: '1.2.1',
+  // Android 1.2.2 native sources verified against EAS build 3a232d55.
+  version: isAndroidRelease ? '1.2.2' : '1.2.1',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
   scheme: env.scheme,
   newArchEnabled: true,
   updates: {
-    url: 'https://u.expo.dev/ab800403-36c4-4673-8dd8-dfc75b66d14b',
+    url: `https://u.expo.dev/${easProject.id}`,
   },
   runtimeVersion: {
     policy: 'appVersion',
@@ -164,7 +174,19 @@ const config: ExpoConfig = {
       backgroundColor: '#F6F2EA',
     },
     package: env.bundleId,
-    versionCode: 1,
+    versionCode: isAndroidRelease ? 7 : 1,
+    ...(isAndroidRelease ? {
+      // Match the permissions already shipped in Android 1.2.2 (7).
+      blockedPermissions: [
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.READ_MEDIA_AUDIO',
+        'android.permission.READ_MEDIA_IMAGES',
+        'android.permission.READ_MEDIA_VIDEO',
+        'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
+        'android.permission.RECORD_AUDIO',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
+      ],
+    } : {}),
     edgeToEdgeEnabled: true,
     softwareKeyboardLayoutMode: 'resize',
     permissions: [],
@@ -173,6 +195,10 @@ const config: ExpoConfig = {
     favicon: './assets/favicon.png',
   },
   plugins: [
+    ...(isAndroidRelease ? [
+      ['expo-camera', { microphonePermission: false, recordAudioAndroid: false }] as [string, Record<string, unknown>],
+      ['expo-media-library', { granularPermissions: [] }] as [string, Record<string, unknown>],
+    ] : []),
     'expo-router',
     [
       'expo-image-picker',
@@ -212,13 +238,13 @@ const config: ExpoConfig = {
     useMockData: false,
     router: {},
     eas: {
-      projectId: 'ab800403-36c4-4673-8dd8-dfc75b66d14b',
+      projectId: easProject.id,
     },
   },
   experiments: {
     typedRoutes: false,
   },
-  owner: 'hubble-ge',
+  owner: easProject.owner,
 };
 
 export default config;

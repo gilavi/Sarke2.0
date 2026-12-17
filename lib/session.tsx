@@ -17,6 +17,7 @@ import { queryClient } from './queryClient';
 import { prefetchFlowStartCaches, warmHomeCaches } from './apiHooks';
 import { signatureAsDataUrl } from './imageUrl';
 import type { AppUser } from '../types/models';
+import { assertAuthAvailable } from './authMaintenance';
 
 const EMAIL_STORAGE_KEY = '@auth:email';
 
@@ -350,6 +351,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       signIn: async (email, password) => {
+        assertAuthAvailable();
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (!error) return;
         // Supabase deliberately returns the same "Invalid login credentials"
@@ -376,6 +378,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         throw error;
       },
       signInWithGoogle: async () => {
+        assertAuthAvailable();
         const redirectUrl = Linking.createURL('auth/callback');
         const { data, error } = await supabase.auth.signInWithOAuth({
           provider: 'google',
@@ -385,6 +388,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (!data.url) throw new Error('No OAuth URL returned');
         const result = await WebBrowser.openAuthSessionAsync(data.url, redirectUrl);
         if (result.type === 'success') {
+          assertAuthAvailable();
           const { error: sessionError } = await supabase.auth.exchangeCodeForSession(result.url);
           if (sessionError) throw sessionError;
         } else if (result.type !== 'dismiss') {
@@ -443,6 +447,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
       },
       register: async ({ email, password, firstName, lastName }) => {
+        assertAuthAvailable();
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -466,6 +471,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         return { needsEmailVerification: false };
       },
       verifySignupOtp: async (email, token) => {
+        assertAuthAvailable();
         const { error } = await supabase.auth.verifyOtp({
           email: email.trim(),
           token: token.trim(),
@@ -474,6 +480,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (error) throw error;
       },
       resendSignupOtp: async email => {
+        assertAuthAvailable();
         const { error } = await supabase.auth.resend({
           type: 'signup',
           email: email.trim(),

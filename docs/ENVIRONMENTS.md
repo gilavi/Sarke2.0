@@ -14,6 +14,30 @@ OTA update, or running a migration against a cloud project.
 
 ---
 
+### Android release setup (2026-12-15)
+
+This checkout's Android release target is `@kitailo0427/sarke2`, project ID
+`14e23efd-e215-4bb7-8ddd-963aa15622da`. `SARKE_PLATFORM=android` selects its owner,
+project ID, and update URL together. Remote Android builds also select it through
+`EAS_BUILD_PLATFORM=android`. Default/iOS configuration remains on `@hubble-ge/sarke2`.
+
+- Check access: `npm run expo:android:info`.
+- Build Android production: `npm run build:android`.
+- Publish a compatible Android OTA: `npm run update:android -- --message "Description"`.
+
+Both release commands pin production and Android explicitly. The OTA command
+uses the production channel and EAS environment. No build or update was published
+while configuring access. The confirmed latest Android build is `1.2.2 (7)`,
+runtime `1.2.2`, package `ge.sarke2.app`, channel `production`. On 2026-12-16,
+296 native/config-plugin/asset file and directory sources matched that build's
+fingerprint (the separate `eas.json` source differs by release profiles). Android
+version, versionCode, permissions and plugins now match that build; default/iOS
+remains `1.2.1`. Recheck compatibility for future native changes. A runtime string
+alone does not establish compatibility.
+
+The generic commands below document the existing shared workflow; use the
+Android-specific commands above for this checkout's Android releases.
+
 ## 1. The matrix
 
 | Tier | `APP_ENV` | iOS bundle / Android pkg | Scheme | App name | EAS channel | EAS profile | Supabase | Web path | Git branch |

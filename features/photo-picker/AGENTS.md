@@ -20,7 +20,9 @@ system-library escape hatch, and delegates rendering to the two panes here.
   photos + the library-permission empty states. Purely presentational;
   selection state lives in the route and is passed down. Props: `libPerm`,
   `assets`, `multiMode`, `selecting`, `selectedIds`, `onPickAsset`,
-  `onToggleSelect`, `onRequestLibPerm`.
+  `onToggleSelect`, `onRequestLibPerm`, `systemPickerOnly`, `onOpenSystemPicker`.
+  Android uses the system picker without full-library permission/access; the
+  route supplies both props and skips its permission/getAssets effects.
 - `toLocalUri(uri, id)` / `resolveAssetUri(asset)` — resolve `ph://`/iCloud URIs
   to a readable local `file://` copy. `SELECTION_LIMIT` — cap on a single
   system-library multi-pick.

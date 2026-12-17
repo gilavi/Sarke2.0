@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { A11yText as Text } from '../../components/primitives/A11yText';
 import { Tabs } from 'expo-router';
 import { House, Folder, BookOpen } from 'lucide-react-native';
@@ -13,6 +13,7 @@ import { OfflineBanner } from '../../components/OfflineBanner';
 import { UserAvatar } from '../../components/UserAvatar';
 import { useSession } from '../../lib/session';
 import { useOffline } from '../../lib/offline';
+import { HOME_COLORS } from '../../features/android-home/homeTheme';
 
 // ─── Tab Configuration ──────────────────────────────────────────
 type TabConfig = {
@@ -44,14 +45,15 @@ function TabIcon({
         <View
           style={[
             styles.activeGlow,
-            { backgroundColor: withOpacity(theme.colors.ink, isDark ? 0.08 : 0.06) },
+            { backgroundColor: Platform.OS === 'android' ? HOME_COLORS.lime : withOpacity(theme.colors.ink, isDark ? 0.08 : 0.06),
+              ...(Platform.OS === 'android' ? { width: 56, borderRadius: 20 } : {}) },
           ]}
         />
       )}
       <config.Icon
         size={22}
-        color={focused ? theme.colors.ink : theme.colors.inkSoft}
-        fill={focused ? theme.colors.ink : 'transparent'}
+        color={focused ? (Platform.OS === 'android' ? HOME_COLORS.black : theme.colors.ink) : theme.colors.inkSoft}
+        fill={focused ? (Platform.OS === 'android' ? HOME_COLORS.black : theme.colors.ink) : 'transparent'}
         strokeWidth={focused ? 2 : 1.5}
       />
     </View>
@@ -81,6 +83,7 @@ function TabLabel({
         {
           color: focused ? theme.colors.ink : theme.colors.inkSoft,
           fontWeight: focused ? '700' : '500',
+          ...(Platform.OS === 'android' ? { fontFamily: `NotoSansGeorgian-${focused ? '700' : '400'}`, fontWeight: 'normal' as const } : {}),
           // 2xs type-scale floor (lib/design-tokens.ts) — Georgian is not
           // legible at 9px. Fixed size so the label doesn't jiggle on tab
           // change; focus is carried by weight + color only.
@@ -172,7 +175,7 @@ export default function TabsLayout() {
               height: 56 + bottomInset,
               paddingBottom: bottomInset,
               paddingTop: 6,
-              backgroundColor: theme.colors.background,
+              backgroundColor: Platform.OS === 'android' ? (isDark ? HOME_COLORS.black : '#FFFFFF') : theme.colors.background,
               borderTopColor: theme.colors.hairline,
               borderTopWidth: StyleSheet.hairlineWidth,
               borderRadius: 0,

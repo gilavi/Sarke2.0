@@ -1,6 +1,11 @@
 # inspection-steps
 
 ## What this module does
+Android template artwork comes from `../inspectionArtwork.android.ts`, selected
+by `InspectionTypeAvatar`. TemplatePickerStep passes `templateId` as well as
+category: the large-loader and small-bobcat templates both use `bobcat`.
+The base artwork module leaves iOS/web unchanged.
+
 The reusable shell + step components used by every equipment-specific
 inspection route (bobcat, excavator, cargo platform, etc.) and by
 the harness inspection. Previously `components/inspections/`;

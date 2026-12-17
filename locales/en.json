@@ -1,4 +1,25 @@
 {
+  "androidHome": {
+    "checklist": "Inspection act",
+    "incident": "Incident recording",
+    "toolbox": "Toolbox talks",
+    "risk": "Risk assessment",
+    "ppe": "PPE determination",
+    "report": "Report",
+    "docs": "Organizational documents",
+    "companies": "My companies",
+    "allCompanies": "View all companies",
+    "actsCount": "{{count}} acts",
+    "map": "Map",
+    "openMap": "View {{name}} on the map",
+    "recentActivity": "Recent activity",
+    "recentReports": "Latest completed reports",
+    "noActivity": "No completed activity yet",
+    "nextTip": "Next tip",
+    "reminders": "Reminders and calendar",
+    "tipOfDay": "Tip of the day",
+    "workAtHeight": "Work at height"
+  },
   "success": {
     "act": {
       "title": "Act ready",
@@ -288,6 +309,8 @@
     "calendarA11y": "Calendar — schedule"
   },
   "auth": {
+    "maintenanceTitle": "Maintenance in progress",
+    "maintenanceBody": "Sign-in and registration are temporarily paused. Please try again later. Thank you for your patience.",
     "brand": "Hubble",
     "tagline": "Occupational Safety Expert",
     "login": "Sign in",

@@ -1,5 +1,10 @@
 # Hubble
 
+Android Home redesign (2026-12-17): seven supplied action icons, light/dark
+company/activity/report layout, Noto Georgian, whole-word labels and staggered
+icon entrance matched to the latest video. Local preview uses fixture data. See
+[Android Home notes](docs/ANDROID_HOME_REDESIGN.md). iOS retains its existing Home.
+
 Expo (React Native) app for occupational safety experts in Georgia. An expert creates a project, fills a checklist-style inspection on their phone, collects worker signatures, and generates a PDF report. All UI copy is in Georgian (ქართული).
 
 There is also a public web dashboard ([`web-app/`](web-app/)), a tokenized signing page ([`web/`](web/)), and a password-gated text CMS ([`cms/`](cms/)) for correcting the app's `ka`/`en` UI strings — all sharing the same Supabase backend.
@@ -35,6 +40,22 @@ npx expo start                   # Expo dev server
 ```
 
 Scan the QR with **Expo Go** (defaults to the production backend when `APP_ENV` is unset). Supabase credentials are resolved by `app.config.ts`; run `npm run start:staging` to point the dev server at the staging project. See [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md).
+
+### Android releases from this checkout
+
+For the reversible, Android-only sign-in/registration pause, see
+[temporary authentication maintenance](docs/ANDROID_AUTH_MAINTENANCE.md).
+
+Android uses `@kitailo0427/sarke2`; the default/iOS Expo project remains unchanged.
+Use `npm run expo:android:info` to verify access, `npm run build:android` for an
+Android production build, and `npm run update:android -- --message "Description"`
+for a compatible Android-only OTA update. These commands pin `APP_ENV=production`
+and `SARKE_PLATFORM=android`. Android configuration matches the verified `1.2.2 (7)`
+build; the default/iOS version remains `1.2.1`. Native sources were compared with
+the EAS fingerprint before aligning Android. Recheck native compatibility when
+dependencies/configuration change; do not change a runtime just to force OTA
+eligibility. See
+[Android release setup](docs/ENVIRONMENTS.md#android-release-setup-2026-12-15).
 
 ### Lint + typecheck
 
@@ -337,3 +358,58 @@ git grep -nE "იმეილი|გაიცანი |სცადე[^თ]|�
 4. **Staging environment is mid-rollout (2026-06-17).** The mobile app, edge functions, and CI are now environment-aware (`app.config.ts` + `APP_ENV`, `db-and-functions.yml`, `deploy-web-app-staging.yml`), but the staging tier is not live yet — it is blocked on external steps: creating the second Supabase project + Apple App ID (`ge.sarke2.app.staging`), and configuring the GitHub `staging`/`production` Environments. (EAS account access was resolved on 2026-06-18 — the project moved into the shared `hubble-ge` Expo org.) The prod web workflows still use inline prod-credential fallbacks and must NOT be switched to GitHub Environments until those Environments exist. Full runbook + status: [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md).
 
 5. **Address geocoding uses public Nominatim (2026-06-18).** The project forms keep the address text and the map pin in sync via the public OpenStreetMap Nominatim HTTP API ([lib/geocode.ts](lib/geocode.ts)) — chosen so we don't re-add `expo-location` (the native location permission was dropped app-wide in 2026-06). Callers debounce + abort, but Nominatim is rate-limited (~1 req/s) and has no SLA; at higher volume, move to a self-hosted Nominatim or a keyed geocoding provider. Geocoding is best-effort — a miss never blocks creating/saving a project.
+
+## Android map crash hotfix ? 2026-12-17
+
+Play Store Android 1.2.2 (7) crashes when native Google Maps mounts: its manifest
+lacks com.google.android.geo.API_KEY (confirmed via ADB crash/exit logs). Metro
+now resolves all Android react-native-maps imports to
+shims/react-native-maps.android.tsx. Cards use a neutral backdrop; interactive
+maps offer an external Google Maps link and project selection by coordinates.
+Address entry/geocoding and saved data remain available. MapPicker no longer
+suggests tapping the unavailable embedded map. iOS/web resolution is unchanged.
+This is an OTA mitigation, not a native-key repair: keep the fallback until a
+new Android binary with a restricted Maps SDK key is built and verified.
+Do not remove the fallback for runtime 1.2.2. Release status and device checks:
+see docs/ANDROID_MAP_CRASH.md.
+
+## Native Maps restoration (1.2.3, build in progress)
+
+Android 1.2.3 restores native Maps with GOOGLE_MAPS_ANDROID_API_KEY injected
+from EAS production. Remote Android builds reject a missing/malformed key.
+Runtime 1.2.2 retains its separately published safe fallback OTA; iOS is unchanged.
+See docs/ANDROID_NATIVE_MAPS_RELEASE.md for build/publication status.
+
+## Android embedded maps: OpenStreetMap (2026-12-17)
+
+Supersedes the external-map fallback and the cancelled Google Maps 1.2.3 plan.
+Android now uses local Leaflet 1.9.4 in the already-installed WebView 13.15.0,
+with OSM standard tiles. No Google key, billing, native dependency or runtime
+change is required: Android runtime remains 1.2.2. Metro must retain its Android
+maps adapter; native Google MapView must never mount in the existing binary.
+Interactive project maps support pan/zoom, project-pin selection and tap/drag
+location picking. Decorative carousel/hero backgrounds remain neutral to avoid
+many WebViews, memory pressure and tile prefetch. iOS/web are unchanged.
+Tiles are best-effort public infrastructure, subject to OSM usage policy, with
+visible attribution, app identification and normal HTTP caching. No offline
+packs or bulk downloads. A production-scale provider may be needed if usage grows.
+Owner: components/maps/OpenStreetMapView.tsx; canonical geocoder: lib/geocode.ts.
+Release details and verification: docs/ANDROID_MAP_CRASH.md.
+## Visible company-card street maps (2026-12-17)
+
+The neutral Android card background is superseded by ProjectCardMap.android.tsx:
+actual OSM streets, a soft light/dark wash, bottom text fade and orange location
+pin. iOS retains ProjectCardMap.tsx and its snapshot behavior. Decorative hero
+maps now use the same lightweight native image-tile approach. Removed the opaque
+Android hero wash that previously concealed the streets.
+StaticStreetMap renders only intersecting tiles at one zoom level, with stable
+app-identifying headers and persistent disk caching (no timed eviction or cache
+bypass). useMapCardVisibility gates loading to the foreground, focused route
+and screen-intersecting cards. No WebViews/native Google Maps in carousels and
+no offscreen prefetch. Keep OSM attribution visible above masks and card content.
+Tile location matches the pin anchor; no company records or coordinates change.
+## Full Android Home release — 2026-12-17
+The full Home/icon/font/inspection-artwork update is now being prepared for
+Android production runtime 1.2.2, including the verified OSM map fixes. Earlier
+local-only status below is historical. Current validation/publication/device
+results: docs/ANDROID_HOME_RELEASE_20261217.md. 126 focused tests and lint pass.

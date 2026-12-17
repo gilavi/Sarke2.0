@@ -12,10 +12,10 @@
  * of absolute-fill layers — the parent card owns clipping + `isolation`.
  */
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import MapView, { PROVIDER_DEFAULT } from 'react-native-maps';
 import { Image } from 'expo-image';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -35,6 +35,9 @@ interface ProjectCardMapProps {
   longitude: number;
   width: number;
   height: number;
+  /** Flexible Android Home cards may grow with text; stretch only their mask. */
+  stretchMask?: boolean;
+  marker?: 'dot' | 'pin';
 }
 
 export const ProjectCardMap = memo(function ProjectCardMap({
@@ -43,6 +46,8 @@ export const ProjectCardMap = memo(function ProjectCardMap({
   longitude,
   width,
   height,
+  stretchMask = false,
+  marker = 'dot',
 }: ProjectCardMapProps) {
   const { theme } = useTheme();
   const styles = useMemo(() => getStyles(theme), [theme]);
@@ -81,7 +86,7 @@ export const ProjectCardMap = memo(function ProjectCardMap({
   }, [reduceMotion, breathe]);
   const dotStyle = useAnimatedStyle(() => ({
     transform: [{ scale: breathe.value }],
-    opacity: interpolate(breathe.value, [1, 1.35], [1, 0.55]),
+    opacity: interpolate(breathe.value, [1, 1.35], marker === 'pin' ? [0.18, 0.1] : [1, 0.55]),
   }));
 
   return (
@@ -128,7 +133,9 @@ export const ProjectCardMap = memo(function ProjectCardMap({
       {/* Strip the map's colour: a grey layer blended in 'saturation' mode
           leaves the map's hue/luminosity but zeroes its saturation. */}
       <View style={styles.mapDesaturate} pointerEvents="none" />
-      <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Svg width={stretchMask ? '100%' : width} height={stretchMask ? '100%' : height}
+        viewBox={stretchMask ? `0 0 ${width} ${height}` : undefined} preserveAspectRatio="none"
+        style={StyleSheet.absoluteFill} pointerEvents="none">
         <Defs>
           <RadialGradient
             id={`mapMask-${projectId}`}
@@ -144,7 +151,10 @@ export const ProjectCardMap = memo(function ProjectCardMap({
         </Defs>
         <Rect x={0} y={0} width={width} height={height} fill={`url(#mapMask-${projectId})`} />
       </Svg>
-      <Animated.View style={[styles.locationDot, dotStyle]} pointerEvents="none" />
+      {marker === 'pin' ? <View style={{ position: 'absolute', left: '57%', top: '22%' }} pointerEvents="none">
+        <Animated.View style={[{ position: 'absolute', top: 16, left: -5, width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.accent }, dotStyle]} />
+        <Svg width={32} height={44} viewBox="0 0 32 44"><Path d="M16 42C12 37 2 25 2 16a14 14 0 0 1 28 0c0 9-10 21-14 26Z" fill={theme.colors.accent} stroke="#FFFFFF" strokeWidth={2.5} /><Circle cx={16} cy={16} r={5} fill="#FFFFFF" /></Svg>
+      </View> : <Animated.View style={[styles.locationDot, dotStyle]} pointerEvents="none" />}
     </>
   );
 });
@@ -154,7 +164,9 @@ function getStyles(theme: any) {
     mapDesaturate: {
       ...StyleSheet.absoluteFillObject,
       backgroundColor: '#808080',
-      mixBlendMode: 'saturation',
+      // Android has no web blend mode here; an opaque wash hides the map.
+      opacity: Platform.OS === 'android' ? 0.12 : 1,
+      ...(Platform.OS === 'web' ? { mixBlendMode: 'saturation' as any } : {}),
     },
     locationDot: {
       position: 'absolute',

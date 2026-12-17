@@ -1,6 +1,6 @@
 import { useEffect, useRef, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
+  ActivityIndicator, Platform,
   Pressable,
   StyleSheet,
   TextInput,
@@ -176,12 +176,12 @@ export function MapPicker({ value, onChange, address, onAddressChange, height = 
               <Text style={styles.hintText}>{t('components.mapPickerHint')}</Text>
             </View>
           </View>
-        ) : (
+        ) : value ? (
           <Pressable onPress={() => onChange(null)} hitSlop={{ top: 7, bottom: 7, left: 0, right: 0 }} style={styles.clearBtn} {...a11y(t('components.mapPickerClearA11yLabel'), t('components.mapPickerClearA11yHint'), 'button')}>
             <X size={14} color={theme.colors.white} strokeWidth={1.5} />
             <Text style={styles.clearTxt}>{t('components.mapPickerRemovePin')}</Text>
           </Pressable>
-        )}
+        ) : null}
       </View>
     </View>
   );
@@ -244,7 +244,7 @@ function getstyles(theme: any) {
   hintText: { fontSize: 12, color: theme.colors.ink, fontWeight: '600' },
   clearBtn: {
     position: 'absolute',
-    top: 8,
+    top: Platform.OS === 'android' ? 42 : 8,
     right: 8,
     flexDirection: 'row',
     alignItems: 'center',

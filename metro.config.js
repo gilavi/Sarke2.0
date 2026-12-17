@@ -46,6 +46,11 @@ const WEB_SHIMS = {
 };
 const _resolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  // Production Android 1.2.2 (7) lacks the native Google Maps API key.
+  // Prevent native MapView construction on every screen, including new callers.
+  if (platform === 'android' && moduleName === 'react-native-maps') {
+    return { filePath: path.resolve(__dirname, 'shims/react-native-maps.android.tsx'), type: 'sourceFile' };
+  }
   if (platform === 'web' && WEB_SHIMS[moduleName]) {
     return {
       filePath: path.resolve(__dirname, WEB_SHIMS[moduleName]),
@@ -75,3 +80,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
 };
 
 module.exports = config;
+
+
+// Local release checkout: dependencies only; application source stays isolated.
+config.watchFolders = [require('fs').realpathSync(path.join(__dirname, 'node_modules'))];

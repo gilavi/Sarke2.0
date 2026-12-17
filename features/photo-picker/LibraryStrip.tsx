@@ -7,6 +7,7 @@ import { memo, useCallback } from 'react';
 import { ActivityIndicator, FlatList, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { A11yText as Text } from '../../components/primitives/A11yText';
 import { Image } from 'expo-image';
+import { Images } from 'lucide-react-native';
 import * as MediaLibrary from 'expo-media-library';
 import { useTranslation } from 'react-i18next';
 import { a11y } from '../../lib/accessibility';
@@ -54,6 +55,8 @@ const MemoizedAssetItem = memo(function AssetItem({
 
 type Props = {
   libPerm: LibPerm;
+  /** Android uses the system picker and must not read the full media library. */
+  systemPickerOnly: boolean;
   assets: MediaLibrary.Asset[];
   multiMode: boolean;
   /** True while a pick is resolving — disables single-mode taps. */
@@ -66,11 +69,13 @@ type Props = {
   onToggleSelect: (asset: MediaLibrary.Asset) => void;
   /** Request library permission ("Grant access"). */
   onRequestLibPerm: () => void;
+  onOpenSystemPicker: () => void;
 };
 
 /** Recent-library thumbnail strip + its permission empty states. */
 export function LibraryStrip({
   libPerm,
+  systemPickerOnly,
   assets,
   multiMode,
   selecting,
@@ -78,6 +83,7 @@ export function LibraryStrip({
   onPickAsset,
   onToggleSelect,
   onRequestLibPerm,
+  onOpenSystemPicker,
 }: Props) {
   const { theme } = useTheme();
   const { t } = useTranslation();
@@ -102,7 +108,19 @@ export function LibraryStrip({
 
   return (
     <View style={styles.libraryStrip}>
-      {!libPerm?.granted ? (
+      {systemPickerOnly ? (
+        <View style={styles.libraryEmpty}>
+          <Pressable
+            onPress={onOpenSystemPicker}
+            disabled={selecting}
+            style={[styles.permButton, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}
+            {...a11y(t('photoPicker.library'), undefined, 'button', { disabled: selecting })}
+          >
+            <Images size={18} color="#fff" />
+            <Text style={styles.permButtonText}>{t('photoPicker.library')}</Text>
+          </Pressable>
+        </View>
+      ) : !libPerm?.granted ? (
         <View style={styles.libraryEmpty}>
           <Text style={styles.libraryEmptyText}>
             {t('photoPicker.libraryPermRequired')}

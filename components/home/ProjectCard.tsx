@@ -1,5 +1,5 @@
 import { memo, useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { A11yText as Text } from '../primitives/A11yText';
 import { ProjectAvatar } from '../ProjectAvatar';
@@ -81,8 +81,8 @@ function getStyles(theme: any) {
       height: PROJECT_CARD_HEIGHT,
       overflow: 'hidden',
       position: 'relative',
-      // Scope the desaturation blend to this card only.
-      isolation: 'isolate',
+      // Scope the desaturation blend to this card only (web only).
+      ...(Platform.OS === 'web' ? { isolation: 'isolate' as any } : {}),
     },
     projectName: {
       fontSize: 18,

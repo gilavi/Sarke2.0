@@ -35,6 +35,9 @@
     "build:dev": "cross-env APP_ENV=development eas build --profile development",
     "build:staging": "cross-env APP_ENV=staging eas build --profile staging",
     "build:production": "cross-env APP_ENV=production eas build --profile production",
+    "expo:android:info": "cross-env APP_ENV=production SARKE_PLATFORM=android eas project:info",
+    "build:android": "cross-env APP_ENV=production SARKE_PLATFORM=android eas build --profile production --platform android",
+    "update:android": "cross-env APP_ENV=production SARKE_PLATFORM=android eas update --channel production --platform android --environment production",
     "update:staging": "cross-env APP_ENV=staging eas update --branch staging",
     "update:production": "cross-env APP_ENV=production eas update --branch production"
   },

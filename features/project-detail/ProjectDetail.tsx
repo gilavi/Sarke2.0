@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Linking,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -373,7 +374,7 @@ export default function ProjectDetail() {
       >
 
         {/* Map hero - no parallax */}
-        <View ref={heroRef} collapsable={false} style={{ height: 220, overflow: 'hidden', isolation: 'isolate' }}>
+        <View ref={heroRef} collapsable={false} style={{ height: 220, overflow: 'hidden', ...(Platform.OS === 'web' ? { isolation: 'isolate' } : {}) }}>
           {project?.latitude != null && project?.longitude != null ? (
             <Pressable
               style={StyleSheet.absoluteFill}

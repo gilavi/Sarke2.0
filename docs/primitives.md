@@ -1,5 +1,26 @@
 # Primitives — canonical owners
 
+`InspectionTypeAvatar` owns inspection illustrations. The platform-specific
+`components/inspectionArtwork.android.ts` supplies the seven replacement photos;
+base `inspectionArtwork.ts` retains the legacy images elsewhere. Pass templateId
+when known so the large loader is distinguished from its shared bobcat category.
+
+Android Home's `HomeThemeProvider` scopes its supplied palette and bundled Noto
+Georgian fonts. `A11yText` selects a static weight face from the active theme's
+font-family slots; explicit overrides and system-font screens are unchanged.
+`ProjectAvatar.palette` and `ProjectCardMap.marker` allow Home's identity colors
+and location pin without changing defaults on other surfaces.
+
+## Temporary Android authentication pause
+
+`lib/authMaintenance.ts` owns the absolute UTC deadline inlined from
+`EXPO_PUBLIC_ANDROID_AUTH_PAUSED_UNTIL`. `isAuthMaintenanceActive` gates auth
+routes/deep links; `assertAuthAvailable` guards new auth requests. The
+`hooks/useAuthMaintenance.ts` hook refreshes on expiry and app resume. The
+`components/auth/AuthMaintenanceNotice.tsx` screen replaces signed-out auth
+routes. Existing sessions are neither revoked nor purged. Empty/unset disables
+the pause; iOS/web and clients without the OTA remain unaffected.
+
 This is the index of cross-cutting helpers that have a **single canonical owner**. If you need behavior that one of these primitives covers, use the listed export. Don't reach for the underlying RN/Expo/Supabase API directly, and don't add a parallel helper next to it — fix the canonical one.
 
 The single most common bug pattern in this repo (see [BUG_REPORT.md](reports/BUG_REPORT.md)) is the same primitive getting reinvented in two or three places, each with a slightly different default. Every duplicate is a future bug.
@@ -536,3 +557,53 @@ If you're about to add a util in `lib/` or a wrapper in `components/`:
 1. Search this file and `lib/` for an existing canonical owner. If one exists and is wrong, **fix it** — don't add a sibling.
 2. If you genuinely need a new primitive, give it a single canonical owner, name it by purpose (not implementation), and add a row here.
 3. If the new primitive can be misused by reaching for the underlying API (RN, Expo, Supabase), add a rule to `scripts/check-primitives.mjs`.
+
+## Android map crash hotfix ? 2026-12-17
+
+Play Store Android 1.2.2 (7) crashes when native Google Maps mounts: its manifest
+lacks com.google.android.geo.API_KEY (confirmed via ADB crash/exit logs). Metro
+now resolves all Android react-native-maps imports to
+shims/react-native-maps.android.tsx. Cards use a neutral backdrop; interactive
+maps offer an external Google Maps link and project selection by coordinates.
+Address entry/geocoding and saved data remain available. MapPicker no longer
+suggests tapping the unavailable embedded map. iOS/web resolution is unchanged.
+This is an OTA mitigation, not a native-key repair: keep the fallback until a
+new Android binary with a restricted Maps SDK key is built and verified.
+Do not remove the fallback for runtime 1.2.2. Release status and device checks:
+see docs/ANDROID_MAP_CRASH.md.
+
+## Native Maps restoration (1.2.3, build in progress)
+
+Android 1.2.3 restores native Maps with GOOGLE_MAPS_ANDROID_API_KEY injected
+from EAS production. Remote Android builds reject a missing/malformed key.
+Runtime 1.2.2 retains its separately published safe fallback OTA; iOS is unchanged.
+See docs/ANDROID_NATIVE_MAPS_RELEASE.md for build/publication status.
+
+## Android embedded maps: OpenStreetMap (2026-12-17)
+
+Supersedes the external-map fallback and the cancelled Google Maps 1.2.3 plan.
+Android now uses local Leaflet 1.9.4 in the already-installed WebView 13.15.0,
+with OSM standard tiles. No Google key, billing, native dependency or runtime
+change is required: Android runtime remains 1.2.2. Metro must retain its Android
+maps adapter; native Google MapView must never mount in the existing binary.
+Interactive project maps support pan/zoom, project-pin selection and tap/drag
+location picking. Decorative carousel/hero backgrounds remain neutral to avoid
+many WebViews, memory pressure and tile prefetch. iOS/web are unchanged.
+Tiles are best-effort public infrastructure, subject to OSM usage policy, with
+visible attribution, app identification and normal HTTP caching. No offline
+packs or bulk downloads. A production-scale provider may be needed if usage grows.
+Owner: components/maps/OpenStreetMapView.tsx; canonical geocoder: lib/geocode.ts.
+Release details and verification: docs/ANDROID_MAP_CRASH.md.
+## Visible company-card street maps (2026-12-17)
+
+The neutral Android card background is superseded by ProjectCardMap.android.tsx:
+actual OSM streets, a soft light/dark wash, bottom text fade and orange location
+pin. iOS retains ProjectCardMap.tsx and its snapshot behavior. Decorative hero
+maps now use the same lightweight native image-tile approach. Removed the opaque
+Android hero wash that previously concealed the streets.
+StaticStreetMap renders only intersecting tiles at one zoom level, with stable
+app-identifying headers and persistent disk caching (no timed eviction or cache
+bypass). useMapCardVisibility gates loading to the foreground, focused route
+and screen-intersecting cards. No WebViews/native Google Maps in carousels and
+no offscreen prefetch. Keep OSM attribution visible above masks and card content.
+Tile location matches the pin anchor; no company records or coordinates change.

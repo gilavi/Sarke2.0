@@ -15,7 +15,7 @@
 // must stay in this file — check-primitives (`direct-image-picker`) only
 // whitelists this route + hooks/usePhotoPicker.ts.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as MediaLibrary from 'expo-media-library';
 import * as ImagePicker from 'expo-image-picker';
@@ -40,7 +40,8 @@ export default function PhotoPickerScreen() {
   // When the caller skips annotation, a pick won't trigger the annotator's
   // router.replace, so the picker must dismiss itself after resolving.
   const skipAnnotate = params.skip === '1';
-  const [libPerm, requestLibPerm] = MediaLibrary.usePermissions();
+  const systemPickerOnly = Platform.OS === 'android';
+  const [libPerm, requestLibPerm] = MediaLibrary.usePermissions({ get: !systemPickerOnly });
   const [assets, setAssets] = useState<MediaLibrary.Asset[]>([]);
   const [selecting, setSelecting] = useState(false);
   // Ordered selection of recent-strip asset ids (multi mode only).
@@ -52,17 +53,17 @@ export default function PhotoPickerScreen() {
   // {granted:false, canAskAgain:true} - without this guard the effect would
   // re-fire and re-prompt indefinitely.
   useEffect(() => {
-    if (askedLibRef.current) return;
+    if (systemPickerOnly || askedLibRef.current) return;
     if (libPerm && !libPerm.granted && libPerm.canAskAgain) {
       askedLibRef.current = true;
       void requestLibPerm();
     }
-  }, [libPerm]);
+  }, [libPerm, systemPickerOnly]);
 
   // Load the most recent ~50 photos from the user's library once we have
   // permission. They render as small square thumbnails below the camera.
   useEffect(() => {
-    if (!libPerm?.granted) return;
+    if (systemPickerOnly || !libPerm?.granted) return;
     (async () => {
       try {
         const page = await MediaLibrary.getAssetsAsync({
@@ -75,7 +76,7 @@ export default function PhotoPickerScreen() {
         // Library read failure is non-fatal - user can still use camera.
       }
     })();
-  }, [libPerm?.granted]);
+  }, [libPerm?.granted, systemPickerOnly]);
 
   // Use router.dismiss() (modal-aware close) instead of router.back(). back()
   // emits a GO_BACK action that the AuthGate listener intercepts and redirects
@@ -215,6 +216,7 @@ export default function PhotoPickerScreen() {
       />
       <LibraryStrip
         libPerm={libPerm}
+        systemPickerOnly={systemPickerOnly}
         assets={assets}
         multiMode={multiMode}
         selecting={selecting}
@@ -222,6 +224,7 @@ export default function PhotoPickerScreen() {
         onPickAsset={pickAsset}
         onToggleSelect={toggleSelect}
         onRequestLibPerm={requestLibPerm}
+        onOpenSystemPicker={openSystemLibrary}
       />
     </View>
   );

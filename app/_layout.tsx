@@ -6,12 +6,13 @@ import { useEffect } from 'react';
 import * as Linking from 'expo-linking';
 import { Stack, useNavigationContainerRef, useRouter, useSegments, useGlobalSearchParams } from 'expo-router';
 import { supabase } from '../lib/supabase';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
+import { HOME_FONTS } from '../features/android-home/homeFonts';
 import { BottomSheetProvider } from '../components/BottomSheet';
 import { Skeleton } from '../components/Skeleton';
 import { SessionProvider, useSession } from '../lib/session';
@@ -32,6 +33,7 @@ import { queryClient } from '../lib/queryClient';
 import { initCrashReporting } from '../lib/crashReporting';
 import { migrateLegacyStorage } from '../lib/storageMigration';
 import { UiStringsLoader } from '../components/UiStringsLoader';
+import { isAuthMaintenanceActive } from '../lib/authMaintenance';
 
 initCrashReporting();
 // Rebrand: carry legacy `sarke.*` storage keys over to `hubble.*` once on boot
@@ -91,6 +93,8 @@ function AuthGate() {
   useEffect(() => {
     const handle = async (url: string | null) => {
       if (!url) return;
+      // Email verification/recovery links can create sessions too.
+      if (isAuthMaintenanceActive()) return;
       const parsed = Linking.parse(url);
 
       const code = (parsed.queryParams?.code as string | undefined) ?? undefined;
@@ -227,13 +231,10 @@ function AuthGate() {
 }
 
 export default function RootLayout() {
-  // Only ONE bundled font is still consumed: JetBrainsMono-Regular (theme mono).
-  // The UI now renders in the OS system font on both platforms (lib/theme.ts
-  // GEO_FONT), which covers Georgian + Latin coherently, so Inter/SpaceGrotesk
-  // are gone (Inter had no Georgian glyphs and only styled floating labels).
-  // That removes ~1 MB of TTF loading from the cold-start critical path.
+  // Android Home bundles Noto Georgian; other screens retain their own theme.
   const [fontsLoaded] = useFonts({
     'JetBrainsMono-Regular': require('../assets/fonts/JetBrainsMono-Regular.ttf'),
+    ...(Platform.OS === 'android' ? HOME_FONTS : {}),
   });
 
   // The provider tree mounts immediately; only the navigator subtree gates on

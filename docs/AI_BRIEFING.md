@@ -1,5 +1,26 @@
 # AI Agent Briefing — Hubble
 
+> Android inspection photos: `InspectionTypeAvatar` resolves the platform artwork
+> module and accepts templateId. Large loader shares `bobcat` but has canonical
+> ID `44444444-4444-4444-4444-444444444444`; never replace the entire bobcat category
+> with its image. Seven supplied photos are in `assets/images/inspection-actions`.
+
+> Android Home now lives in `features/android-home`, selected by `home.android.tsx`.
+> Base Home remains iOS/web. Read [Android Home notes](ANDROID_HOME_REDESIGN.md)
+> for video-ordered final assets, scoped Noto Georgian/palette, whole-word labels,
+> project-aware risk/PPE/docs actions and validation. Browser review uses fixtures.
+
+> Android sign-in maintenance: `EXPO_PUBLIC_ANDROID_AUTH_PAUSED_UNTIL` is a
+> bundle-time UTC deadline. New auth is paused only on Android; existing sessions
+> continue. It expires automatically and can be cleared with a fresh OTA. Read
+> [ANDROID_AUTH_MAINTENANCE.md](ANDROID_AUTH_MAINTENANCE.md) before activation.
+
+> Android release setup (2026-12-15): use `expo:android:info`, `build:android`, and
+> `update:android` npm scripts. These explicitly select `@kitailo0427/sarke2` via
+> `SARKE_PLATFORM=android`; default/iOS configuration is unchanged. Android was
+> aligned to verified build `1.2.2 (7)` on 2026-12-16 after comparing native
+> sources with its EAS fingerprint. See [ENVIRONMENTS.md](ENVIRONMENTS.md).
+
 **Purpose:** Quick reference for AI agents working on this codebase  
 **Updated:** 2026-06-17 | Branch: `main`  
 **Full context:** See [`ONBOARDING.md`](../ONBOARDING.md) in the repo root for the complete guide.
@@ -236,3 +257,58 @@ npm run lint        # tsc --noEmit + check-primitives.mjs
 
 **Full context → [`ONBOARDING.md`](../ONBOARDING.md)**  
 **Last sync:** 2026-06-11
+
+## Android map crash hotfix ? 2026-12-17
+
+Play Store Android 1.2.2 (7) crashes when native Google Maps mounts: its manifest
+lacks com.google.android.geo.API_KEY (confirmed via ADB crash/exit logs). Metro
+now resolves all Android react-native-maps imports to
+shims/react-native-maps.android.tsx. Cards use a neutral backdrop; interactive
+maps offer an external Google Maps link and project selection by coordinates.
+Address entry/geocoding and saved data remain available. MapPicker no longer
+suggests tapping the unavailable embedded map. iOS/web resolution is unchanged.
+This is an OTA mitigation, not a native-key repair: keep the fallback until a
+new Android binary with a restricted Maps SDK key is built and verified.
+Do not remove the fallback for runtime 1.2.2. Release status and device checks:
+see docs/ANDROID_MAP_CRASH.md.
+
+## Native Maps restoration (1.2.3, build in progress)
+
+Android 1.2.3 restores native Maps with GOOGLE_MAPS_ANDROID_API_KEY injected
+from EAS production. Remote Android builds reject a missing/malformed key.
+Runtime 1.2.2 retains its separately published safe fallback OTA; iOS is unchanged.
+See docs/ANDROID_NATIVE_MAPS_RELEASE.md for build/publication status.
+
+## Android embedded maps: OpenStreetMap (2026-12-17)
+
+Supersedes the external-map fallback and the cancelled Google Maps 1.2.3 plan.
+Android now uses local Leaflet 1.9.4 in the already-installed WebView 13.15.0,
+with OSM standard tiles. No Google key, billing, native dependency or runtime
+change is required: Android runtime remains 1.2.2. Metro must retain its Android
+maps adapter; native Google MapView must never mount in the existing binary.
+Interactive project maps support pan/zoom, project-pin selection and tap/drag
+location picking. Decorative carousel/hero backgrounds remain neutral to avoid
+many WebViews, memory pressure and tile prefetch. iOS/web are unchanged.
+Tiles are best-effort public infrastructure, subject to OSM usage policy, with
+visible attribution, app identification and normal HTTP caching. No offline
+packs or bulk downloads. A production-scale provider may be needed if usage grows.
+Owner: components/maps/OpenStreetMapView.tsx; canonical geocoder: lib/geocode.ts.
+Release details and verification: docs/ANDROID_MAP_CRASH.md.
+## Visible company-card street maps (2026-12-17)
+
+The neutral Android card background is superseded by ProjectCardMap.android.tsx:
+actual OSM streets, a soft light/dark wash, bottom text fade and orange location
+pin. iOS retains ProjectCardMap.tsx and its snapshot behavior. Decorative hero
+maps now use the same lightweight native image-tile approach. Removed the opaque
+Android hero wash that previously concealed the streets.
+StaticStreetMap renders only intersecting tiles at one zoom level, with stable
+app-identifying headers and persistent disk caching (no timed eviction or cache
+bypass). useMapCardVisibility gates loading to the foreground, focused route
+and screen-intersecting cards. No WebViews/native Google Maps in carousels and
+no offscreen prefetch. Keep OSM attribution visible above masks and card content.
+Tile location matches the pin anchor; no company records or coordinates change.
+## Full Android Home release — 2026-12-17
+The full Home/icon/font/inspection-artwork update is now being prepared for
+Android production runtime 1.2.2, including the verified OSM map fixes. Earlier
+local-only status below is historical. Current validation/publication/device
+results: docs/ANDROID_HOME_RELEASE_20261217.md. 126 focused tests and lint pass.

@@ -1,4 +1,4 @@
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
@@ -26,10 +26,12 @@ const LOGO_QUALITY = 0.6;
  * a `ph://` source - the data-URL path is in-memory and avoids that entirely.
  */
 export async function pickProjectLogo(): Promise<string | null> {
-  const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (perm.status !== 'granted') {
-    Alert.alert(i18n.t('projects.galleryAccessDenied'));
-    return null;
+  if (Platform.OS !== 'android') {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (perm.status !== 'granted') {
+      Alert.alert(i18n.t('projects.galleryAccessDenied'));
+      return null;
+    }
   }
   const res = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ImagePicker.MediaTypeOptions.Images,

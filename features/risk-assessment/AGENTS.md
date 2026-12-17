@@ -15,6 +15,8 @@ edited on `RiskAssessmentScreen`, autosaved (debounced), and finalised by
 generating + sharing a PDF.
 
 ## Public API (index.ts)
+- `useCreateRiskAssessment.ts`: shared Home/project draft creation via outbox
+  and optimistic cache; duplicate-tap lock; returns the created id or null.
 - `RiskAssessmentScreen` — the editor; backs
   `app/projects/[id]/risk-assessment/[raId].tsx` (reads `id` + `raId` params).
 

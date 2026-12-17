@@ -85,7 +85,7 @@ export function TemplatePickerStep({ selectedId, onSelect }: TemplatePickerStepP
   const options = system.map<SelectorOption>((tpl) => ({
     value: tpl.id,
     label: inspectionDisplayName(tpl.name),
-    leading: <InspectionTypeAvatar category={tpl.category} size={iluSize} transparent />,
+    leading: <InspectionTypeAvatar category={tpl.category} templateId={tpl.id} size={iluSize} transparent />,
   }));
 
   return (

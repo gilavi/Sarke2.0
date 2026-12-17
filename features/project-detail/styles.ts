@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { PROJECT_AVATAR_BG, PROJECT_AVATAR_FG } from '../../components/ProjectAvatar';
 
 export function getStyles(theme: any) {
@@ -61,7 +61,8 @@ export function getStyles(theme: any) {
   mapDesaturate: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: '#808080',
-    mixBlendMode: 'saturation',
+    opacity: Platform.OS === 'android' ? 0.12 : 1,
+    ...(Platform.OS === 'web' ? { mixBlendMode: 'saturation' as any } : {}),
   },
   // Custom location pin (matches home): accent dot, white ring, soft shadow.
   // Centred because the map region is centred on the project coordinate.

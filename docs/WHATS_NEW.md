@@ -1,8 +1,48 @@
 # What's New — Hubble Changelog
 
+## 2026-12-17 — Android inspection artwork (local)
+
+- Seven supplied photos replace facade scaffold, harness, large loader,
+  general equipment, cargo platform, safety net and lifting equipment artwork.
+- Large loader uses its canonical template ID; small bobcat and excavator keep
+  their own images. Mobile scaffolds and fall-protection equipment stay distinct.
+- Original JPEG bytes are preserved. iOS/web artwork and inspection flows are
+  unchanged. The browser fixture now includes both loader templates (14 cards).
+
+## 2026-12-17 — Android Home redesign (local)
+
+- Final supplied icon set, ordered as the latest video, centered 4+3 layout,
+  500 ms staggered icon-only pop on Home focus; reduced-motion/screen-reader support.
+- Bundled Noto Sans Georgian 400/600/700/800, exact supplied lime/black/light/
+  dark/orange palette, whole-word labels and accessible responsive columns.
+- Light/dark company cards, merged recent activity, completed reports and
+  cycling tips. Standalone inspection/briefing widgets and draft card removed
+  from Android Home; records and the existing iOS Home remain available.
+- Project selection for risk/PPE/docs actions, shared offline draft creation,
+  Android lime tab selection, and existing photo-picker prop integration fix.
+- Details: [Android Home notes](ANDROID_HOME_REDESIGN.md).
+
 **Updated:** 2026-07-10 | Branch: `main`
 
 ---
+
+## 2026-12-16 — Reversible Android authentication pause
+
+Added an Android-only maintenance notice and request guards for new sign-in and
+registration. An absolute UTC deadline embedded at publication restores access
+automatically; existing sessions remain usable. Email/Google/OTP entry points
+are guarded, including auth deep links. Older apps without the OTA are unaffected.
+Activation and early restoration: [ANDROID_AUTH_MAINTENANCE.md](ANDROID_AUTH_MAINTENANCE.md).
+Android config now matches build `1.2.2 (7)` after verifying its native source
+hashes; default/iOS config and version remain unchanged.
+
+## 2026-12-15 — Android Expo project selection
+
+Added explicit Android release scripts and `SARKE_PLATFORM=android` config
+selection for the verified `@kitailo0427/sarke2` project. Default/iOS Expo config
+is preserved. Access setup does not publish an update or build; the local `1.2.1`
+runtime still needs compatibility review against the latest Android `1.2.2 (7)`
+build before OTA publication. See `docs/ENVIRONMENTS.md`.
 
 ## batch-7 cleanup
 
@@ -2535,3 +2575,58 @@ All 9 equipment inspection types (excavator, forklift, bobcat, cargo-platform, s
 ---
 
 _For detailed context: [`ONBOARDING.md`](../ONBOARDING.md) | [`AI_BRIEFING.md`](AI_BRIEFING.md)_
+
+## Android map crash hotfix ? 2026-12-17
+
+Play Store Android 1.2.2 (7) crashes when native Google Maps mounts: its manifest
+lacks com.google.android.geo.API_KEY (confirmed via ADB crash/exit logs). Metro
+now resolves all Android react-native-maps imports to
+shims/react-native-maps.android.tsx. Cards use a neutral backdrop; interactive
+maps offer an external Google Maps link and project selection by coordinates.
+Address entry/geocoding and saved data remain available. MapPicker no longer
+suggests tapping the unavailable embedded map. iOS/web resolution is unchanged.
+This is an OTA mitigation, not a native-key repair: keep the fallback until a
+new Android binary with a restricted Maps SDK key is built and verified.
+Do not remove the fallback for runtime 1.2.2. Release status and device checks:
+see docs/ANDROID_MAP_CRASH.md.
+
+## Native Maps restoration (1.2.3, build in progress)
+
+Android 1.2.3 restores native Maps with GOOGLE_MAPS_ANDROID_API_KEY injected
+from EAS production. Remote Android builds reject a missing/malformed key.
+Runtime 1.2.2 retains its separately published safe fallback OTA; iOS is unchanged.
+See docs/ANDROID_NATIVE_MAPS_RELEASE.md for build/publication status.
+
+## Android embedded maps: OpenStreetMap (2026-12-17)
+
+Supersedes the external-map fallback and the cancelled Google Maps 1.2.3 plan.
+Android now uses local Leaflet 1.9.4 in the already-installed WebView 13.15.0,
+with OSM standard tiles. No Google key, billing, native dependency or runtime
+change is required: Android runtime remains 1.2.2. Metro must retain its Android
+maps adapter; native Google MapView must never mount in the existing binary.
+Interactive project maps support pan/zoom, project-pin selection and tap/drag
+location picking. Decorative carousel/hero backgrounds remain neutral to avoid
+many WebViews, memory pressure and tile prefetch. iOS/web are unchanged.
+Tiles are best-effort public infrastructure, subject to OSM usage policy, with
+visible attribution, app identification and normal HTTP caching. No offline
+packs or bulk downloads. A production-scale provider may be needed if usage grows.
+Owner: components/maps/OpenStreetMapView.tsx; canonical geocoder: lib/geocode.ts.
+Release details and verification: docs/ANDROID_MAP_CRASH.md.
+## Visible company-card street maps (2026-12-17)
+
+The neutral Android card background is superseded by ProjectCardMap.android.tsx:
+actual OSM streets, a soft light/dark wash, bottom text fade and orange location
+pin. iOS retains ProjectCardMap.tsx and its snapshot behavior. Decorative hero
+maps now use the same lightweight native image-tile approach. Removed the opaque
+Android hero wash that previously concealed the streets.
+StaticStreetMap renders only intersecting tiles at one zoom level, with stable
+app-identifying headers and persistent disk caching (no timed eviction or cache
+bypass). useMapCardVisibility gates loading to the foreground, focused route
+and screen-intersecting cards. No WebViews/native Google Maps in carousels and
+no offscreen prefetch. Keep OSM attribution visible above masks and card content.
+Tile location matches the pin anchor; no company records or coordinates change.
+## Full Android Home release — 2026-12-17
+The full Home/icon/font/inspection-artwork update is now being prepared for
+Android production runtime 1.2.2, including the verified OSM map fixes. Earlier
+local-only status below is historical. Current validation/publication/device
+results: docs/ANDROID_HOME_RELEASE_20261217.md. 126 focused tests and lint pass.

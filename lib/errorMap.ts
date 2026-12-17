@@ -4,6 +4,9 @@ export function friendlyError(err: unknown, fallback = 'უცნობი შ�
   const msg = toErrorMessage(err);
   const lower = msg.toLowerCase();
 
+  if (lower === 'authmaintenance')
+    return 'შესვლა და რეგისტრაცია დროებით შეჩერებულია. გთხოვთ, მოგვიანებით სცადოთ.';
+
   // Tagged sentinels thrown by lib/session.tsx signIn() after probing
   // email_exists(). Caught here so friendlyError() callers that don't
   // need to discriminate still get a localized fallback.

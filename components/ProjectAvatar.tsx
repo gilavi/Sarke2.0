@@ -49,6 +49,7 @@ export const ProjectAvatar = memo(function ProjectAvatar({
   fontSize,
   editable = false,
   onEdit,
+  palette,
 }: {
   project: { name: string; logo?: string | null } | null | undefined;
   size?: number;
@@ -56,6 +57,8 @@ export const ProjectAvatar = memo(function ProjectAvatar({
   fontSize?: number;
   editable?: boolean;
   onEdit?: () => void;
+  /** Scoped surface colors; default identity palette stays unchanged. */
+  palette?: { background: string; foreground: string; border: string };
 }) {
   const { t } = useTranslation();
   // Default to a full circle. Callers can still pass an explicit `radius`
@@ -73,14 +76,14 @@ export const ProjectAvatar = memo(function ProjectAvatar({
         width: size,
         height: size,
         borderRadius: r,
-        backgroundColor: PROJECT_AVATAR_BG,
+        backgroundColor: palette?.background ?? PROJECT_AVATAR_BG,
         borderWidth: 1.5,
-        borderColor: PROJECT_AVATAR_BORDER,
+        borderColor: palette?.border ?? PROJECT_AVATAR_BORDER,
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <A11yText style={{ color: PROJECT_AVATAR_FG, fontWeight: '900', fontSize: 14, lineHeight: 14, textAlign: 'center', textShadowColor: PROJECT_AVATAR_FG, textShadowOffset: { width: 0.5, height: 0 }, textShadowRadius: 0.5 }}>
+      <A11yText style={{ color: palette?.foreground ?? PROJECT_AVATAR_FG, fontWeight: '900', fontSize: 14, lineHeight: palette ? 20 : 14, textAlign: 'center', textShadowColor: palette?.foreground ?? PROJECT_AVATAR_FG, textShadowOffset: { width: 0.5, height: 0 }, textShadowRadius: 0.5 }}>
         {initials}
       </A11yText>
     </View>

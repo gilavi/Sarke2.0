@@ -3,6 +3,7 @@ import { StyleSheet, View, type ImageSourcePropType, type ViewStyle } from 'reac
 import { Image } from 'expo-image';
 import { StatusBadge, type InspectionStatus } from './StatusBadge';
 import { useTheme } from '../lib/theme';
+import { inspectionArtwork } from './inspectionArtwork';
 
 export type InspectionCategory =
   | 'xaracho'
@@ -39,6 +40,8 @@ const FALLBACK_IMAGE: ImageSourcePropType = require('../assets/images/ilu/clamp.
 
 interface Props {
   category: string | null | undefined;
+  /** Distinguishes templates sharing a category, such as large loader/bobcat. */
+  templateId?: string;
   size?: number;
   /** Show a status icon badge in the bottom-right corner */
   status?: InspectionStatus | null;
@@ -52,6 +55,7 @@ interface Props {
 
 export const InspectionTypeAvatar = memo(function InspectionTypeAvatar({
   category,
+  templateId,
   size = 44,
   status,
   style,
@@ -60,10 +64,10 @@ export const InspectionTypeAvatar = memo(function InspectionTypeAvatar({
   transparent = false,
 }: Props) {
   const { theme } = useTheme();
-  const source =
+  const source = inspectionArtwork(category, templateId) ?? (
     category && category in CATEGORY_IMAGE
       ? CATEGORY_IMAGE[category as InspectionCategory]
-      : FALLBACK_IMAGE;
+      : FALLBACK_IMAGE);
   const bg = transparent ? 'transparent' : muted ? theme.colors.subtleSurface : theme.colors.accentSoft;
   const radius = circle ? size / 2 : 10;
   // The normalized art already carries a ~6% transparent margin, so the

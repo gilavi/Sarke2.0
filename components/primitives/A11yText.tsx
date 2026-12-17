@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, TextProps } from 'react-native';
+import { StyleSheet, Text, TextProps } from 'react-native';
 import { useTheme } from '../../lib/theme';
 
 
@@ -28,6 +28,17 @@ export function A11yText({ size = 'base', weight = 'normal', color, style, child
     bold: '700',
   };
 
+  const flat = StyleSheet.flatten(style);
+  const families = theme.typography.fontFamily;
+  const requestedWeight = flat?.fontWeight ?? weightMap[weight];
+  const weightNumber = requestedWeight === 'bold' ? 700 : Number(requestedWeight);
+  // Bundled static families own their weight; avoid Android synthesizing bold.
+  // Explicit font overrides (e.g. mono) and the default system font are untouched.
+  const weightedFamily = families.body && (!flat?.fontFamily || flat.fontFamily === families.body)
+    ? weightNumber >= 800 ? families.display : weightNumber >= 700 ? families.bodyBold
+      : weightNumber >= 600 ? families.bodySemiBold : weightNumber >= 500 ? families.bodyMedium : families.body
+    : undefined;
+
   // Dynamic Type is applied exactly ONCE, natively: RN multiplies fontSize by
   // the OS fontScale, capped by maxFontSizeMultiplier below. Do NOT pre-scale
   // the size in JS (e.g. via useScaledSize) — that double-applies fontScale.
@@ -41,6 +52,7 @@ export function A11yText({ size = 'base', weight = 'normal', color, style, child
           fontFamily: theme.typography.fontFamily.body,
         },
         style,
+        weightedFamily ? { fontFamily: weightedFamily, fontWeight: 'normal' } : undefined,
       ]}
       maxFontSizeMultiplier={1.5}
       {...rest}

@@ -1,5 +1,8 @@
 # features/home-records
 
+Android Home now uses `features/android-home` instead of these per-type widgets
+and the draft resume card. This module remains the iOS/web Home implementation.
+
 ## What this module does
 
 Owns the bottom half of the Home tab (`app/(tabs)/home.tsx`), extracted to keep

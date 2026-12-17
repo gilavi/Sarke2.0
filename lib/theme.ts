@@ -228,7 +228,14 @@ export const darkTheme = {
 
 // ── Theme Type & Default Export ────────────────────────────────────────────
 
-export type Theme = typeof lightTheme;
+// Palette/font values vary by mode and scoped surfaces; keys remain checked.
+type ThemeColors<T> = { readonly [K in keyof T]: T[K] extends string ? string : ThemeColors<T[K]> };
+export type Theme = Omit<typeof lightTheme, 'colors' | 'typography'> & {
+  colors: ThemeColors<typeof lightTheme.colors>;
+  typography: Omit<typeof lightTheme.typography, 'fontFamily'> & {
+    fontFamily: { readonly [K in keyof typeof lightTheme.typography.fontFamily]: string | undefined };
+  };
+};
 
 /** Default theme export - backward compatible with all existing code. */
 export const theme = lightTheme;
