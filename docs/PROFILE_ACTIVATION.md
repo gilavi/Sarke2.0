@@ -88,3 +88,6 @@ distribution risk; the implementation does not claim an exception applies.
   inspection mirror guard, production build and browser smoke, transactional SQL
   checks, live backend and live website checkout. No USB device was connected for
   final native-device verification; successful real payment remains user QA.
+
+Final root CI run 50143435992 also passed: lint/typecheck, unit tests, integration
+test job and E2E browser tests after the runner compatibility fix.
