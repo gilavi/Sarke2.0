@@ -13,7 +13,7 @@ import {
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
-  ScrollView,
+  ScrollView, Platform,
   StyleSheet,
   View,
 } from 'react-native';
@@ -121,7 +121,7 @@ export function DocumentDetails(props: DocumentDetailsProps) {
 
         {/* index 2+ — sections */}
         <View style={styles.section} onLayout={sectionLayout('info')}>
-          <DocumentInfoSection rows={props.info} />
+          <DocumentInfoSection rows={props.info} multiline={props.type === 'act' && Platform.OS === 'android'} />
         </View>
 
         <View style={styles.section} onLayout={sectionLayout('content')}>

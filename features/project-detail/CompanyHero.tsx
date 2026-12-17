@@ -2,7 +2,6 @@ import { Linking, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, Pencil, Map, MapPin } from 'lucide-react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { A11yText as Text } from '../../components/primitives/A11yText';
 import { IconButton } from '../../components/primitives/IconButton';
 import { PressBounce } from '../../components/animations/PressBounce';
@@ -16,19 +15,18 @@ export function CompanyHero({ project, onMap, onEdit, onLogo }: {
 }) {
   const { theme } = useTheme();
   const { width } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const router = useRouter();
-  const height = 210 + insets.top;
+  const height = 210;
   const hasMap = project.latitude != null && project.longitude != null;
   return <View>
     <View style={{ height }}>
-      <View style={[StyleSheet.absoluteFill, { top: insets.top }]}>
+      <View style={StyleSheet.absoluteFill}>
         {hasMap ? <ProjectCardMap projectId={project.id} latitude={project.latitude!} longitude={project.longitude!}
-          width={width} height={height - insets.top} marker="pin" /> : <SkeletonMap onAddLocation={onEdit} />}
+          width={width} height={height} marker="pin" /> : <SkeletonMap onAddLocation={onEdit} />}
       </View>
-      <View style={[styles.nav, { top: insets.top + 12 }]}>
-        <IconButton icon={ChevronLeft} a11yLabel="უკან" variant="outline" size="lg" onPress={() => router.back()} />
-        <IconButton icon={Pencil} a11yLabel="კომპანიის რედაქტირება" variant="outline" size="lg" onPress={onEdit} />
+      <View style={[styles.nav, { top: 12 }]}>
+        <IconButton icon={ChevronLeft} a11yLabel="უკან" variant="outline" size="lg" onPress={() => router.back()} style={{ backgroundColor: theme.colors.surface }} />
+        <IconButton icon={Pencil} a11yLabel="კომპანიის რედაქტირება" variant="outline" size="lg" onPress={onEdit} style={{ backgroundColor: theme.colors.surface }} />
       </View>
       <PressBounce onPress={hasMap ? onMap : onEdit} accessibilityRole="button" accessibilityLabel={hasMap ? 'გახსნა რუკაზე' : 'მდებარეობის დამატება'}
         style={[styles.mapLink, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>

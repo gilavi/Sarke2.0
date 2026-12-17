@@ -15,9 +15,10 @@ import type { DocumentInfoRow } from './types';
 
 interface Props {
   rows: DocumentInfoRow[];
+  multiline?: boolean;
 }
 
-export function DocumentInfoSection({ rows }: Props) {
+export function DocumentInfoSection({ rows, multiline = false }: Props) {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const styles = useMemo(() => makeStyles(theme), [theme]);
@@ -27,11 +28,11 @@ export function DocumentInfoSection({ rows }: Props) {
       <Text style={styles.label}>{t('details.info.heading')}</Text>
       <View style={styles.list}>
         {rows.map((r, i) => (
-          <View key={`${r.label}-${i}`} style={[styles.row, i > 0 && styles.divider]}>
-            <Text style={styles.k} numberOfLines={1}>
+          <View key={`${r.label}-${i}`} style={[styles.row, i > 0 && styles.divider, multiline && { flexDirection: 'column', alignItems: 'stretch', gap: 6 }]}>
+            <Text style={styles.k} numberOfLines={multiline ? 0 : 1}>
               {r.label}
             </Text>
-            <Text style={styles.v} numberOfLines={1}>
+            <Text style={[styles.v, multiline && { flex: 0, textAlign: 'left' }]} numberOfLines={multiline ? 0 : 1}>
               {r.value}
             </Text>
           </View>

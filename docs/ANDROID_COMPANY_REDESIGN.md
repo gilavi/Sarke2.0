@@ -40,3 +40,28 @@ Validation before publication: 40 tests passed across company actions/documents,
 inspection picker/selector/checklist and existing Home risk/PPE flows. Release
 checkout npm run lint passed (TypeScript, primitives and generated design tokens).
 
+
+## Publication
+
+- Production Android runtime 1.2.2, 2026-12-17T13:25:45.939Z.
+- Update group: 21723d55-a68b-4556-9d78-ab12aa07a4dd.
+- Android update: 01a2842e-2353-7e97-ba4e-dddd6f33a3c0.
+- Source commit: 9abddf92; bundle entry-b2aa81f486a4558c926585a63c50676e.hbc.
+- Expo production manifest HTTP 200 serves this exact update.
+- Export audit: Android company route selected; seven Home images, nine
+  inspection images and four Noto Georgian fonts bundled. No native Google
+  Maps modules or Syncthing conflict files. Native configuration unchanged.
+- Device QA in progress on attached HONOR MTN-NX1, Android 16.
+
+## Device verification refinements
+
+The first on-device check confirmed the new company page, horizontal action rail,
+real reminder, recent records, full records expansion and company-prefilled
+inspection picker. Bobcat's complete three-line title is visible. It also found:
+- Scrolled content could draw under Android's system bars: the company scroll
+  viewport now respects both insets, and hero navigation buttons have solid fills.
+- Saved equipment checklist titles still ellipsized in SuccessListRow. Added an
+  opt-in titleLines property, enabled only for Android generic/equipment inspection
+  content. Act information labels/values also wrap fully. Other documents and iOS
+  retain their layouts; no inspection state/signature/PDF data was changed.
+The extra 29 existing document/equipment/row tests pass; full lint passes again.

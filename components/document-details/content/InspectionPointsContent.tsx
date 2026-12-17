@@ -5,7 +5,7 @@
 // reused from components/success so the grouped-list look matches the rest of
 // the screen.
 import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ClipboardList } from 'lucide-react-native';
 import { A11yText as Text } from '../../primitives/A11yText';
@@ -58,6 +58,7 @@ export function InspectionPointsContent({ questions, answers }: Props) {
             isFirst={i === 0}
             lead={<RowLead icon={ClipboardList} />}
             title={q.title}
+            titleLines={Platform.OS === 'android' ? 0 : 1}
             subtitle={bool == null ? answerSubtitle(a) : undefined}
             trailing={
               bool == null ? undefined : (

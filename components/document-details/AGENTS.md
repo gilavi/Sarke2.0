@@ -1,5 +1,11 @@
 # document-details
 
+Android inspection text (2026-12-17): EquipmentChecklistContent and
+InspectionPointsContent pass `titleLines=0` to SuccessListRow. Act information
+rows use multiline labels/values, with the value below the label. This prevents
+saved-act questions and addresses from ellipsizing. iOS and other document types
+retain their original layout; signatures, PDFs and persisted data are unchanged.
+
 ## What this module does
 The reusable **DocumentDetails** screen — what you reach by **tapping a saved
 record** in a list (Home / History / Drafts / project sections). It is the

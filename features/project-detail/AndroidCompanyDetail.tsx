@@ -35,9 +35,9 @@ export function AndroidCompanyDetail({ data, onEdit, onLogo, records, editSheet,
   const project = data.project;
   const reports = data.reports.filter(r => r.status === 'completed').sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   const allReports = () => router.push(`/projects/${project.id}/reports` as never);
-  return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+  return <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom, backgroundColor: theme.colors.background }}>
     <Stack.Screen options={{ headerShown: false }} />
-    <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 28 }} showsVerticalScrollIndicator={false}
+    <ScrollView contentContainerStyle={{ paddingBottom: 28 }} showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl onRefresh={refresh} tintColor={theme.colors.inkSoft} />}>
       <CompanyHero project={project} onEdit={onEdit} onLogo={onLogo} onMap={() => void mapState.open()} />
       <CompanyActions projectId={project.id} />

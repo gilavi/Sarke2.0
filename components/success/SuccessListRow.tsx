@@ -63,6 +63,8 @@ export function RowLead({ icon: Icon, dashed }: { icon: any; dashed?: boolean })
 interface RowProps {
   lead: ReactNode;
   title: string;
+  /** Zero shows the complete title, used by Android inspection checklist rows. */
+  titleLines?: number;
   subtitle?: string;
   trailing?: ReactNode;
   onPress?: () => void;
@@ -75,6 +77,7 @@ interface RowProps {
 export function SuccessListRow({
   lead,
   title,
+  titleLines = 1,
   subtitle,
   trailing,
   onPress,
@@ -90,7 +93,7 @@ export function SuccessListRow({
       {lead}
       <View style={styles.main}>
         <Text
-          numberOfLines={1}
+          numberOfLines={titleLines}
           style={[styles.title, accent && { color: theme.colors.accent }]}
         >
           {title}

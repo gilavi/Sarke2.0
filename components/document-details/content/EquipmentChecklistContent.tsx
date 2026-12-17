@@ -13,7 +13,7 @@
 // Rows + the grouped-list look are reused from components/success so it matches
 // the act / incident / report detail pages.
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { ClipboardList } from 'lucide-react-native';
@@ -111,6 +111,7 @@ export function EquipmentChecklistContent({ sections, resultOptions, notes, summ
                         isFirst={ii === 0}
                         lead={<RowLead icon={ClipboardList} />}
                         title={item.description || item.label}
+                        titleLines={Platform.OS === 'android' ? 0 : 1}
                         subtitle={item.comment ?? undefined}
                         trailing={
                           opt ? <Badge variant={variant}>{opt.short ?? opt.label}</Badge> : undefined

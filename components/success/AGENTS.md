@@ -1,5 +1,9 @@
 # success
 
+SuccessListRow accepts optional `titleLines` (default 1; 0 = unlimited).
+Android inspection detail bodies opt into complete question titles; all existing
+signature/certificate and iOS consumers keep the default (2026-12-17).
+
 ## What this module does
 The shared post-save **success screens** — the big check-mark + summary
 card + primary CTA + secondary action cards shown after a document is
