@@ -1,5 +1,9 @@
 # AI Agent Briefing — Hubble
 
+> 2026-12-17: profile activation is live on web and Android production (runtime
+> 1.2.2, update 01a28591-aad6-73f7-96f7-36d37fa2f2bb). See PROFILE_ACTIVATION.md
+> for verification evidence, source commits and rollback. No real charge made.
+
 > Android profile activation: see [flow and deployment notes](PROFILE_ACTIVATION.md).
 > New 0.50 GEL / 30-day checkout uses one-time same-user web handoffs and atomic
 > bank-verified grants. Do not publish the mobile gate before checkout is live.

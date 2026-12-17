@@ -1,5 +1,9 @@
 # What's New — Hubble Changelog
 
+> 2026-12-17: profile activation is live on web and Android production (runtime
+> 1.2.2, update 01a28591-aad6-73f7-96f7-36d37fa2f2bb). See PROFILE_ACTIVATION.md
+> for verification evidence, source commits and rollback. No real charge made.
+
 ## 2026-12-17 — Android profile activation and bank checkout
 
 - Dismissible activation modal, Home browsing and permitted More settings.
