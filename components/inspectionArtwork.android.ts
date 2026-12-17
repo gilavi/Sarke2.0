@@ -8,6 +8,8 @@ const artwork: Partial<Record<string, ImageSourcePropType>> = {
   cargo_platform: require('../assets/images/inspection-actions/cargo-platform.jpg'),
   safety_net_inspection: require('../assets/images/inspection-actions/safety-net.jpg'),
   lifting_accessories_inspection: require('../assets/images/inspection-actions/lifting-equipment.jpg'),
+  fall_protection_inspection: require('../assets/images/inspection-actions/fall-protection.png'),
+  bobcat: require('../assets/images/inspection-actions/bobcat.jpg'),
 };
 const largeLoader = require('../assets/images/inspection-actions/large-loader.jpg');
 

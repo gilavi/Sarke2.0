@@ -7,7 +7,7 @@
 // is persisted here; the inspection row is only created once the flow reaches
 // the wizard (see lib/inspection/startFlow.ts + app/inspections/new.tsx).
 import { useMemo } from 'react';
-import { ScrollView, View, useWindowDimensions } from 'react-native';
+import { Platform, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { A11yText as Text } from '../primitives/A11yText';
 import { InspectionTypeAvatar } from '../InspectionTypeAvatar';
@@ -18,6 +18,15 @@ import { useTheme } from '../../lib/theme';
 import { useListLoadState } from '../../hooks/useListLoadState';
 import { OfflineEmptyState } from '../OfflineEmptyState';
 import type { Template } from '../../types/models';
+import { LARGE_LOADER_TEMPLATE_ID } from '../../types/bobcat';
+
+// Temporary picker-only switch: retain the template, existing acts and routes.
+const HIDE_MOBILE_SCAFFOLD_N3 = true;
+const ANDROID_LABELS: Partial<Record<string, string>> = {
+  lifting_accessories_inspection: 'ამწე კრანი',
+  fall_protection_inspection: 'ღვედი',
+  bobcat: 'ციცხვიანი დამტვირთველი (ბობკატი)',
+};
 
 interface TemplatePickerStepProps {
   selectedId: string | null;
@@ -39,7 +48,9 @@ export function TemplatePickerStep({ selectedId, onSelect }: TemplatePickerStepP
   const templatesQ = useTemplates();
 
   const system = useMemo(
-    () => (templatesQ.data ?? []).filter((tpl) => tpl.is_system),
+    () => (templatesQ.data ?? []).filter((tpl) => tpl.is_system && !(
+      Platform.OS === 'android' && HIDE_MOBILE_SCAFFOLD_N3 && tpl.category === 'mobile_scaffold_n3'
+    )),
     [templatesQ.data],
   );
 
@@ -84,7 +95,8 @@ export function TemplatePickerStep({ selectedId, onSelect }: TemplatePickerStepP
 
   const options = system.map<SelectorOption>((tpl) => ({
     value: tpl.id,
-    label: inspectionDisplayName(tpl.name),
+    label: (Platform.OS === 'android' && !(tpl.category === 'bobcat' && tpl.id === LARGE_LOADER_TEMPLATE_ID)
+      ? ANDROID_LABELS[tpl.category ?? ''] : undefined) ?? inspectionDisplayName(tpl.name),
     leading: <InspectionTypeAvatar category={tpl.category} templateId={tpl.id} size={iluSize} transparent />,
   }));
 

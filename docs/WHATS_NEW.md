@@ -2630,3 +2630,13 @@ The full Home/icon/font/inspection-artwork update is published and phone-tested 
 Android production runtime 1.2.2, including the verified OSM map fixes. Earlier
 local-only status elsewhere in this document is historical. Current validation/publication/device
 results: docs/ANDROID_HOME_RELEASE_20261217.md. 126 focused tests and lint pass.
+## Inspection picker labels and artwork — 2026-12-17
+Android picker cards now show ამწე კრანი, ღვედი and ციცხვიანი დამტვირთველი (ბობკატი).
+The supplied Bobcat JPEG and transparent fall-protection PNG replace those two
+category images; the large-loader image/name remain distinct. Picker labels are
+presentation-only: database titles, inspection routing and formal PDFs are unchanged.
+`HIDE_MOBILE_SCAFFOLD_N3` in TemplatePickerStep temporarily hides that category on
+Android. Set it to false to restore it. Filter by category, never UUID: the legacy
+N3 migration uses the same UUID as the large-loader template. Existing acts remain
+accessible. iOS picker labels/visibility and artwork remain unchanged.
+Publication and device verification for this follow-up are pending.

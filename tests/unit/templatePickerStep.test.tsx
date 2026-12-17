@@ -10,6 +10,8 @@
  * query has not produced a real answer.
  */
 import React from 'react';
+import { Platform } from 'react-native';
+import { LARGE_LOADER_TEMPLATE_ID } from '../../types/bobcat';
 import { render, fireEvent, cleanup } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 
@@ -74,6 +76,34 @@ const SYS = { id: 's1', name: 'ციცხვიანი დამტვირ
 const CUSTOM = { id: 'c1', name: 'My custom', category: null, is_system: false };
 
 describe('TemplatePickerStep', () => {
+  it('applies Android picker labels and hides N3 without hiding the large loader sharing its historical ID', () => {
+    const originalOS = Platform.OS;
+    const crane = { ...SYS, id: 'crane', category: 'lifting_accessories_inspection', name: 'ამწე მოწყ. / სლინგი / ჩამჭ.' };
+    const belt = { ...SYS, id: 'belt', category: 'fall_protection_inspection', name: 'დამჭერი მოწყობილობა' };
+    const large = { ...SYS, id: LARGE_LOADER_TEMPLATE_ID, name: 'დიდი ციცხვიანი დამტვირთველის შემოწმება' };
+    const n3 = { ...SYS, id: 'n3', category: 'mobile_scaffold_n3', name: 'მობილური ხარაჩოს შემოწმების აქტი N3' };
+    try {
+      Platform.OS = 'android';
+      useTemplatesMock.mockReturnValue({ data: [SYS, crane, belt, large, n3], isFetched: true, isFetching: false });
+      const onSelect = vi.fn();
+      const view = render(<TemplatePickerStep selectedId={null} onSelect={onSelect} />);
+      expect(view.getByText('ციცხვიანი დამტვირთველი (ბობკატი)')).toBeTruthy();
+      expect(view.getByText('ამწე კრანი')).toBeTruthy();
+      fireEvent.click(view.getByText('ღვედი'));
+      expect(onSelect).toHaveBeenCalledWith(belt);
+      expect(view.getByText('დიდი ციცხვიანი დამტვირთველი')).toBeTruthy();
+      expect(view.queryByTestId('opt-n3')).toBeNull();
+      view.unmount();
+      Platform.OS = 'ios';
+      const ios = render(<TemplatePickerStep selectedId={null} onSelect={vi.fn()} />);
+      expect(ios.getByTestId('opt-n3')).toBeTruthy();
+      expect(ios.getByText('დამჭერი მოწყობილობა')).toBeTruthy();
+      expect(ios.getByText('ციცხვიანი დამტვირთველი')).toBeTruthy();
+    } finally {
+      Platform.OS = originalOS;
+    }
+  });
+
   it('renders only is_system templates as options, with the short display name', () => {
     useTemplatesMock.mockReturnValue({ data: [SYS, CUSTOM], isFetched: true, isFetching: false });
     const { getByTestId, queryByTestId, getByText } = render(
