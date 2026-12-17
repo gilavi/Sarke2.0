@@ -28,4 +28,21 @@ into the canonical Hubble mark on near-black, hold, then fade into the app.
   particle field, logo assembly and transition completion, without page errors.
   This is a visual preview, not a substitute for Android device verification.
 - USB phone was not connected during this change; user requested to check the
-  published animation themselves. Production identifiers follow after release.
+  published animation themselves.
+
+## Production release
+
+- Published 2026-12-17 18:00:33 UTC (22:00 Tbilisi), Android production, runtime 1.2.2.
+- Source commit: `c20dbbba`.
+- Group: `3961f70a-bd82-43db-9b72-ccaa26dfa7b8`.
+- Update: `01a28529-b91f-7597-9450-fa65c11f0368`.
+- Bundle: `entry-c4a2cd06e9fd2e4e62528a53070f8b66.hbc` (7,830,948 bytes).
+- Expo production manifest returned HTTP 200 and this exact update ID.
+- Export audit confirmed Android startup resolution, native animation safeguards,
+  all seven Home images, nine inspection images and four Georgian fonts. No
+  native Google Map module, sync-conflict files, expired auth pause or native
+  configuration drift. Existing company map/text refinements are preserved.
+- EAS reported Published and returned the update record; PowerShell's process
+  result was nonzero, so publication was independently verified against the
+  production update endpoint rather than inferred from CLI exit status.
+- Device receipt/visual confirmation remains with the user (USB disconnected).
