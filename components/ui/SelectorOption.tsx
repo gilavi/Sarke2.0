@@ -122,7 +122,7 @@ export function SelectorOptionCard({
       {...a11y(opt.label ?? opt.value, opt.subtitle, a11yRole)}
     >
       <View style={styles.cardIlu}>{opt.leading}</View>
-      <Text style={[styles.cardLabel, active && styles.cardLabelActive]} numberOfLines={2}>
+      <Text style={[styles.cardLabel, active && styles.cardLabelActive]} numberOfLines={opt.gridLabelLines ?? 2}>
         {opt.label ?? opt.value}
       </Text>
     </AnimatedPressable>

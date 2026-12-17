@@ -25,6 +25,8 @@ export interface SelectorOption {
   value: string;
   /** Display label; falls back to `value`. */
   label?: string;
+  /** Grid label line limit; 0 allows the full name to wrap. Defaults to 2. */
+  gridLabelLines?: number;
   /** Optional leading icon (rows presentation). */
   icon?: LucideIcon;
   /** Optional custom leading element (rows presentation) — wins over `icon`.

@@ -57,3 +57,5 @@ animated values.
 ## Canonical helpers used
 - `lib/theme`.
 - `components/primitives/*` for the re-exports.
+
+Android inspection picker opts into SelectorOption.gridLabelLines=0 so long names (including Bobcat) wrap fully; other callers keep the two-line default.

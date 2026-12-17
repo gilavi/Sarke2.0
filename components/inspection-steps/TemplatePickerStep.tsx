@@ -95,6 +95,7 @@ export function TemplatePickerStep({ selectedId, onSelect }: TemplatePickerStepP
 
   const options = system.map<SelectorOption>((tpl) => ({
     value: tpl.id,
+    gridLabelLines: Platform.OS === 'android' ? 0 : undefined,
     label: (Platform.OS === 'android' && !(tpl.category === 'bobcat' && tpl.id === LARGE_LOADER_TEMPLATE_ID)
       ? ANDROID_LABELS[tpl.category ?? ''] : undefined) ?? inspectionDisplayName(tpl.name),
     leading: <InspectionTypeAvatar category={tpl.category} templateId={tpl.id} size={iluSize} transparent />,

@@ -2639,4 +2639,15 @@ presentation-only: database titles, inspection routing and formal PDFs are uncha
 Android. Set it to false to restore it. Filter by category, never UUID: the legacy
 N3 migration uses the same UUID as the large-loader template. Existing acts remain
 accessible. iOS picker labels/visibility and artwork remain unchanged.
-Publication and device verification for this follow-up are pending.
+Published Android production runtime 1.2.2 at 2026-12-17T12:57:58.136Z.
+Update group: e303463c-e149-4b41-97fa-8d9af505f5d1.
+Update ID: 01a28414-b078-7774-b788-717d0bea59a0; source commit 2f14bff0.
+Lint and 21 focused tests passed. Export and asset/native-map checks passed;
+production manifest serves this update (HTTP 200). User restarted the app manually
+because the tool policy blocked force-stop/start. On-device validation at 17:00
+confirmed all three renamed cards and both replacement images. Process 18692 had
+no FATAL EXCEPTION or ReactNativeJS error. N3 is absent from the picker; the large
+loader remains visible. No inspection was created. Bobcat's long caption was
+ellipsized by Selector's default two-line limit: the follow-up enables unlimited
+wrapping on Android inspection cards only (gridLabelLines=0). Follow-up publication
+and final screenshot verification are pending.
