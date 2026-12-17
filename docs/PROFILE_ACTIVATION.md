@@ -65,3 +65,8 @@ lock on older app versions. No native module/config or iOS publication changes.
 Bank reference: https://api.bog.ge/docs/en/payments/standard-process/get-payment-details
 Google Play external payment link compliance remains the previously discussed
 distribution risk; the implementation does not claim an exception applies.
+
+Deployment runner: Ubuntu 24.04 is pinned in deploy-web-app.yml. The previous
+ubuntu-latest runner selected 26.04, unsupported by the locked Playwright release.
+All 612 web unit tests passed in CI before this infrastructure failure; browser
+installation and smoke tests remain required before publication.
