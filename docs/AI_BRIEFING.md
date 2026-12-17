@@ -1,6 +1,6 @@
 # AI Agent Briefing — Hubble
 
-> 2026-12-17: web deployment runner pinned to Ubuntu 24.04 because the locked
+> 2026-12-17: web deployment and root E2E runners pinned to Ubuntu 24.04 because the locked
 > Playwright version rejects Ubuntu 26.04; all smoke-test guards remain enabled.
 
 > 2026-12-17: new 0.50 GEL / 30-day verified checkout and Android profile

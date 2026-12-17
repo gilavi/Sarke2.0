@@ -70,3 +70,8 @@ Deployment runner: Ubuntu 24.04 is pinned in deploy-web-app.yml. The previous
 ubuntu-latest runner selected 26.04, unsupported by the locked Playwright release.
 All 612 web unit tests passed in CI before this infrastructure failure; browser
 installation and smoke tests remain required before publication.
+
+The root Test workflow's E2E job is pinned to Ubuntu 24.04 for the same verified
+Playwright installation failure. Its lint, unit and integration jobs passed.
+The web deployment, all 612 web tests and production browser smoke passed; a live
+checkout on hubble.ge confirmed same-user handoff and the actual BOG redirect.
