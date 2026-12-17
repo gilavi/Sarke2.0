@@ -58,7 +58,7 @@ export function AndroidCompanyDetail({ data, onEdit, onLogo, records, editSheet,
     </ScrollView>
     {editSheet}
     <Modal visible={mapState.visible} animationType="slide" onRequestClose={mapState.close}>
-      <ProjectMapModal state={mapState} />
+      <ProjectMapModal state={mapState} initialDelta={0.008} />
     </Modal>
   </View>;
 }

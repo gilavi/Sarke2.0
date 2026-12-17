@@ -59,7 +59,7 @@ export function useProjectMapModal(currentProject: Project | null) {
 
 export type ProjectMapModalState = ReturnType<typeof useProjectMapModal>;
 
-export function ProjectMapModal({ state }: { state: ProjectMapModalState }) {
+export function ProjectMapModal({ state, initialDelta = 0.5 }: { state: ProjectMapModalState; initialDelta?: number }) {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -94,8 +94,8 @@ export function ProjectMapModal({ state }: { state: ProjectMapModalState }) {
           initialRegion={{
             latitude: currentProject?.latitude ?? 41.7151,
             longitude: currentProject?.longitude ?? 44.8271,
-            latitudeDelta: 0.5,
-            longitudeDelta: 0.5,
+            latitudeDelta: initialDelta,
+            longitudeDelta: initialDelta,
           }}
           onPress={closeCard}
         >

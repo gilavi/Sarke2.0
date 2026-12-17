@@ -65,3 +65,9 @@ inspection picker. Bobcat's complete three-line title is visible. It also found:
   content. Act information labels/values also wrap fully. Other documents and iOS
   retain their layouts; no inspection state/signature/PDF data was changed.
 The extra 29 existing document/equipment/row tests pass; full lint passes again.
+
+Company map links now open at neighborhood scale (initialDelta 0.008); other map
+entry points retain their existing zoom. Device checked light/dark themes, map
+opening/pan, edit sheet open/close without saving, full document expansion,
+existing equipment detail and company-prefilled template picker.
+
