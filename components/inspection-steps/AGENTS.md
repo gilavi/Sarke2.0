@@ -204,5 +204,13 @@ confirmed all three renamed cards and both replacement images. Process 18692 had
 no FATAL EXCEPTION or ReactNativeJS error. N3 is absent from the picker; the large
 loader remains visible. No inspection was created. Bobcat's long caption was
 ellipsized by Selector's default two-line limit: the follow-up enables unlimited
-wrapping on Android inspection cards only (gridLabelLines=0). Follow-up publication
-and final screenshot verification are pending.
+wrapping on Android inspection cards only (gridLabelLines=0). Follow-up published 2026-12-17T13:04:14.167Z, runtime 1.2.2 Android production.
+Group a5832c46-da20-438d-a084-fbe1748f5168; update
+01a2841a-6d57-755b-9b91-a18b126feb84; source 987ac1ef.
+Lint and 12 picker/Selector tests passed after the wrapping change. Android export,
+asset/native checks and production-manifest ID verification passed (HTTP 200).
+A narrower foreground-only am start was allowed after renewed user authorization;
+PID 22902 still displayed the prior two-line caption. The final caption fix is
+published but its device activation remains unverified; all requested images and
+names were visually verified on the preceding update. No further force-stop
+attempt or alternative process-killing method was used after the policy rejection.
