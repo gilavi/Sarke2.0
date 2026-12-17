@@ -1,5 +1,12 @@
 # What's New — Hubble Changelog
 
+## 2026-12-17 — Android Hubble launch animation
+
+- Orange particles assemble into the Hubble logo, then fade into login or the
+  existing session's destination. Offline, 2.6 seconds, once per cold launch.
+- Reduced-motion static alternative, back-to-skip and bounded fallback.
+- See [startup notes](ANDROID_STARTUP_INTRO.md); no native or iOS change.
+
 ## 2026-12-17 — Android company detail
 
 - Home-matching light/dark company page: real street map hero, company logo and

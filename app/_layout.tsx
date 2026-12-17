@@ -34,6 +34,7 @@ import { initCrashReporting } from '../lib/crashReporting';
 import { migrateLegacyStorage } from '../lib/storageMigration';
 import { UiStringsLoader } from '../components/UiStringsLoader';
 import { isAuthMaintenanceActive } from '../lib/authMaintenance';
+import StartupGate from '../features/startup/StartupGate';
 
 initCrashReporting();
 // Rebrand: carry legacy `sarke.*` storage keys over to `hubble.*` once on boot
@@ -257,7 +258,9 @@ export default function RootLayout() {
                       <SessionProvider>
                         <ThemedStatusBar />
                         <ErrorBoundary>
-                          {fontsLoaded ? <AuthGate /> : <FontsLoadingFallback />}
+                          <StartupGate>
+                            {fontsLoaded ? <AuthGate /> : <FontsLoadingFallback />}
+                          </StartupGate>
                         </ErrorBoundary>
                       </SessionProvider>
                     </OfflineProvider>

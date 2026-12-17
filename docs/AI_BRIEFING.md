@@ -1,5 +1,9 @@
 # AI Agent Briefing — Hubble
 
+> Android launch now has an offline particle-to-logo intro. `features/startup`
+> owns the finite overlay; session/fonts/router mount concurrently underneath.
+> See [startup notes](ANDROID_STARTUP_INTRO.md). Native splash/iOS are unchanged.
+
 > Android company detail now follows the supplied light/dark/video design.
 > Read [company redesign notes](ANDROID_COMPANY_REDESIGN.md) for project-aware
 > actions, genuine reminder data, expanded legacy records and release status.
