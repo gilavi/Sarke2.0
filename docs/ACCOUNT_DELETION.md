@@ -29,7 +29,20 @@ remote signing. Future user-owned tables must have cascading FKs, an appropriate
 ownership/write guard and the account-live policy; future file layouts must be
 covered by deletion fixtures.
 
+## Anonymous deletion total
+
+From migration 20261222010000, an AFTER DELETE trigger on auth.users increments a
+single private aggregate row. It stores only the total and the tracking start
+timestamp, with no account identifier or per-deletion record. It participates in
+the erasure transaction: failed/rolled-back deletion and retry cannot double-count.
+Anonymous Auth sessions are excluded. Disposable live QA must use trusted
+`app_metadata.internal_test_account=true` when creating the fixture; customer
+`user_metadata` cannot suppress counting. Transaction-only QA always rolls back.
+The owner/MFA overview exposes the total and explicit start date. Historical
+deletions before deployment cannot be reconstructed and are not represented as zero.
+
 ## Device cleanup
+
 
 After server success Android clears the local session (including SecureStore
 chunks), calendar tokens, notifications, persisted drafts/preferences/calendar,

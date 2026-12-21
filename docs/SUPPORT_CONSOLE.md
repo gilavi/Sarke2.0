@@ -123,3 +123,9 @@ deleted/deleting accounts and stale email selections are rejected server-side.
 Requests are recorded without old/new PII or secrets in admin_account_actions;
 rows cascade away when either actor or target is erased. Recovery has a 60-second
 per-target cooldown and 20 requests/hour per actor, in addition to SMTP limits.
+## Deleted-account count
+
+Overview shows an anonymous aggregate of completed account deletions starting at
+the displayed date. It is independent of the current active/inactive-user totals.
+The counter does not preserve deleted identities. Earlier erasures are not included.
+See ACCOUNT_DELETION.md for counting, privacy and QA behavior.
