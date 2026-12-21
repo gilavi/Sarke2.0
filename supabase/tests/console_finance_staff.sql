@@ -53,7 +53,7 @@ do $$ declare d jsonb; begin
  begin update public.support_staff set role='owner' where id=auth.uid(); raise exception 'Direct role write'; exception when insufficient_privilege then null; end;
  begin perform public.admin_staff_set(auth.uid(),'none'); raise exception 'Own role changed'; exception when insufficient_privilege then null; end;
  perform public.admin_staff_set('81000000-0000-4000-8000-000000000001','operator');
- begin perform public.admin_staff_set('81000000-0000-4000-8000-000000000001','admin'); raise exception 'Stale role allowed'; exception when serialization_failure then null; end;
+ begin perform public.admin_staff_set('81000000-0000-4000-8000-000000000001','admin'); raise exception 'Stale role allowed'; exception when sqlstate 'PT409' then null; end;
 end $$;
 reset role;
 do $$ declare v timestamptz; owner_id uuid; begin

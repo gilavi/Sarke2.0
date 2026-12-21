@@ -43,6 +43,6 @@ function RoleDialog({ target, onClose }: { target: { user: Target; member?: Staf
     <p className="admin-note">{role === 'admin' ? 'ეს მომხმარებელი მიიღებს სრულ ადმინისტრაციულ წვდომას, მათ შორის სხვა თანამშრომლების როლების მართვას.' : role === 'operator' ? 'მომხმარებელი მიიღებს მხოლოდ საფორთის ჩატზე წვდომას.' : 'მომხმარებელი ვეღარ ისარგებლებს ადმინისტრატორის პანელით და საფორთის მართვით.'}</p>
     <p className="admin-note">პაროლი და აპლიკაციის პაკეტი არ შეიცვლება. შესასვლელი: hubble.ge/app/#/console-k7m4x9q2</p>
     {!confirm ? <button className="primary" onClick={() => setConfirm(true)}>გაგრძელება</button> : <div className="admin-role-confirm"><p>ადასტურებ: {target.user.email} — {roleName(role)}?</p><button className="primary" disabled={mutation.isPending} onClick={() => mutation.mutate()}>{mutation.isPending ? 'ინახება…' : 'ვადასტურებ'}</button></div>}
-    {mutation.isError && <p className="console-error" role="alert">{code === '40001' ? 'როლი უკვე შეიცვალა. დახურე ფანჯარა და განაახლე სია.' : code === '22023' ? 'ანგარიში მიუწვდომელია ან ელფოსტა ჯერ არ არის დადასტურებული.' : 'ცვლილება ვერ შესრულდა. გადაამოწმე შენი ადმინისტრაციული წვდომა.'}</p>}
+    {mutation.isError && <p className="console-error" role="alert">{code === 'PT409' || code === '40001' ? 'როლი უკვე შეიცვალა. დახურე ფანჯარა და განაახლე სია.' : code === '22023' ? 'ანგარიში მიუწვდომელია ან ელფოსტა ჯერ არ არის დადასტურებული.' : 'ცვლილება ვერ შესრულდა. გადაამოწმე შენი ადმინისტრაციული წვდომა.'}</p>}
   </dialog>;
 }
