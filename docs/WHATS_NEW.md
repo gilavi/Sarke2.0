@@ -1,5 +1,7 @@
 # What's New — Hubble Changelog
 
+> 24.99 GEL rollout checks: actual BOG order and receipt price verified without a charge; production web checkout verified. Android mirrors the server price with a parity test. Browser bank preview was blocked by the network filter.
+
 > 2026-12-21: package price is now 24.99 GEL / 30 days. New checkout requires the displayed price in integer tetri; historical orders retain their original amount. See PACKAGE_PRICE_2499.md.
 
 > 2026-12-21: Fixed web Account animation exceptions; activation action is explicitly labelled "პროფილის აქტივაცია".

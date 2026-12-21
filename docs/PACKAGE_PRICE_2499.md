@@ -4,8 +4,10 @@ Effective for new purchases after deployment on 2026-12-21. One-time payment;
 no saved-card charge or automatic renewal. Paid access remains unlimited.
 
 - Canonical price: `ACTIVATION_PRICE_TETRI = 2499` in the pure
-  `supabase/functions/_shared/activation.ts` contract. Web checkout and Android
-  activation display its label. Bank amounts are 24.99 GEL (not 2499 GEL).
+  `supabase/functions/_shared/activation-price.json` contract, exported by
+  `activation.ts`. Web checkout reads the JSON; the Android release mirrors its
+  label with a parity test because Metro excludes server folders.
+  Bank amounts are 24.99 GEL (not 2499 GEL).
 - `create-activation-order` requires `expected_amount_tetri=2499` before writing
   an order or contacting BOG. Cached/missing/old prices receive 409. Checkout
   explains that the page must be refreshed; it never silently changes consent.
