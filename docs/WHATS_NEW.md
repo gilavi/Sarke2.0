@@ -1,3 +1,7 @@
+## 2026-12-21: Support console and permanent owner access
+
+Android support chat beside the bell, private file exchange, MFA-protected staff inbox and a server-managed lifetime principal entitlement. See [SUPPORT_CONSOLE.md](SUPPORT_CONSOLE.md).
+
 # What's New — Hubble Changelog
 
 > 24.99 GEL rollout checks: actual BOG order and receipt price verified without a charge; production web checkout verified. Android mirrors the server price with a parity test. Browser bank preview was blocked by the network filter.

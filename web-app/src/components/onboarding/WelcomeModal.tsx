@@ -15,7 +15,7 @@ const STEPS = [
 
 export function WelcomeModal() {
   const { pathname } = useLocation();
-  const checkout = pathname === '/subscribe' || pathname.startsWith('/subscribe/');
+  const checkout = pathname === '/subscribe' || pathname.startsWith('/subscribe/') || pathname === '/console-k7m4x9q2';
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const fireConfetti = useConfetti();

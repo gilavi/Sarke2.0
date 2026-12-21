@@ -346,3 +346,7 @@ git grep -nE "იმეილი|გაიცანი |სცადე[^თ]|�
 
 ### Account deletion schema (20261221190000)
 Private account_deletions/account_deletion_files retain only in-progress state and cascade away. Service-role prepare/ack/finish RPCs remove Storage bytes before the Auth/public graph; risk_assessments.user_id now cascades. See docs/ACCOUNT_DELETION.md.
+
+### Support console schema (2026-12-21)
+
+Migration 20261221220000_support_console adds support_staff, support_threads, support_messages, support_files, the private support-files bucket, users.subscription_lifetime, MFA-scoped RPCs/RLS and account-erasure hooks. See [docs/SUPPORT_CONSOLE.md](docs/SUPPORT_CONSOLE.md).

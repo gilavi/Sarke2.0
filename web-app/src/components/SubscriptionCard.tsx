@@ -29,6 +29,7 @@ export function SubscriptionCard() {
     return <Skeleton height={64} radius="md" />;
   }
 
+  if (usage.lifetime) return <Paper withBorder radius="md" className="px-5 py-4"><strong>მუდმივი სრული წვდომა</strong><p>უვადო · ყველა ფუნქცია შეუზღუდავად</p></Paper>;
   const { status, expiresAt, cancelledAt } = usage;
   const cancelled = !!cancelledAt;
 

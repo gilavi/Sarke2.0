@@ -37,6 +37,7 @@ const Templates = lazy(() => import('@/pages/Templates'));
 const Terms = lazy(() => import('@/pages/Terms'));
 const Privacy = lazy(() => import('@/pages/Privacy'));
 const DeleteAccount = lazy(() => import('@/pages/DeleteAccount'));
+const SupportConsole = lazy(() => import('@/features/support/SupportConsole'));
 const SafetyGuidePage = lazy(() => import('@/pages/SafetyGuidePage'));
 const History = lazy(() => import('@/pages/History'));
 const ProjectFiles = lazy(() => import('@/pages/ProjectFiles'));
@@ -132,13 +133,17 @@ function PrefetchProjects() {
  * Top-level router. All routing logic lives here so App.tsx can stay
  * focused on providers (QueryClient, Toaster).
  */
+function CustomerOverlays() {
+  const { pathname } = useLocation();
+  if (pathname === '/console-k7m4x9q2') return null;
+  return <><PrefetchProjects /><CommandPalette /><WelcomeModal /></>;
+}
+
 export function AppRouter() {
   return (
     <HashRouter>
       <AuthProvider>
-        <PrefetchProjects />
-        <CommandPalette />
-        <WelcomeModal />
+        <CustomerOverlays />
         <Routes>
           {/* Public marketing - shared MarketingLayout (navbar/footer/overlays).
               Landing is eager; About/Contact/Pricing/Legislation lazy-load via
@@ -164,6 +169,7 @@ export function AppRouter() {
               under MarketingLayout (which bounces sessions to /home) or the
               protected shell. */}
           <Route element={<PublicLazyLayout />}>
+            <Route path="/console-k7m4x9q2" element={<SupportConsole />} />
             <Route path="/ds" element={<DesignSystemCheck />} />
             <Route path={routePattern.subscribe} element={<Subscribe />} />
             <Route path={routePattern.subscribeSuccess} element={<SubscribeSuccess />} />

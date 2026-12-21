@@ -2,12 +2,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, fireEvent, waitFor } from '@/test-utils';
-vi.mock('@/lib/supabase', () => ({ supabase: { auth: { getSession: vi.fn(), verifyOtp: vi.fn() } } }));
+vi.mock('@/lib/supabase', () => ({ supabase: { from: vi.fn(), auth: { getSession: vi.fn(), verifyOtp: vi.fn() } } }));
 vi.mock('@/lib/checkout', () => ({ checkoutRequest: vi.fn(), redeemCheckout: vi.fn(), appPaymentReturn: vi.fn(() => 'sarke2://payment/fail') }));
 import { supabase } from '@/lib/supabase';
 import { checkoutRequest, redeemCheckout } from '@/lib/checkout';
 import Subscribe from '@/pages/Subscribe';
 import SubscribeResult from '@/pages/SubscribeResult';
+import { makeBuilder } from '../helpers/supabaseChain';
 
 function renderPage(path: string) {
   return render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={[path]}><Routes>
@@ -18,9 +19,17 @@ function renderPage(path: string) {
 }
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session: { access_token: 'test', user: { email: 'test@example.invalid' } } } } as never);
+  vi.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session: { access_token: 'test', user: { id: 'test-user', email: 'test@example.invalid' } } } } as never);
+  vi.mocked(supabase.from).mockReturnValue(makeBuilder({ data: { subscription_lifetime: false }, error: null }) as never);
 });
 describe('checkout authentication and exact price', () => {
+  it('does not offer payment for a lifetime account', async () => {
+    vi.mocked(supabase.from).mockReturnValue(makeBuilder({ data: { subscription_lifetime: true }, error: null }) as never);
+    renderPage('/subscribe');
+    expect(await screen.findByText(/მუდმივი სრული წვდომა უკვე აქტიურია/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'გადახდა ₾24.99' })).not.toBeInTheDocument();
+    expect(checkoutRequest).not.toHaveBeenCalled();
+  });
   it('rejects legacy permanent tokens in the URL', async () => {
     renderPage('/subscribe?at=unsafe&rt=unsafe');
     expect(await screen.findByRole('alert')).toHaveTextContent('სესიის ვადა გავიდა');

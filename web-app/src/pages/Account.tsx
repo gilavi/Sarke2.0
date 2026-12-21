@@ -256,7 +256,8 @@ export default function Account() {
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
               {usage?.status === 'active' && (
                 <>
-                  {usage.expiresAt && (
+                  {usage.lifetime && <span className="text-xs font-semibold">მუდმივი სრული წვდომა · უვადო</span>}
+                  {usage.expiresAt && !usage.lifetime && (
                     <span className="flex items-center gap-1 text-[11px] text-neutral-400 dark:text-neutral-500">
                       <CalendarDays size={11} className="shrink-0" />
                       მოქმედია {fmtDateKa(usage.expiresAt)}-მდე
@@ -283,7 +284,7 @@ export default function Account() {
             </div>
           </div>
           {/* Plan action */}
-          {usage?.status === 'active' && !cancelled && (
+          {usage?.status === 'active' && !cancelled && !usage.lifetime && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <button

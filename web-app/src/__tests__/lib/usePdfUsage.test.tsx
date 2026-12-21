@@ -50,6 +50,7 @@ describe('usePdfUsage', () => {
       status: 'free',
       expiresAt: null,
       cancelledAt: null,
+      lifetime: false,
     });
   });
 
@@ -62,6 +63,16 @@ describe('usePdfUsage', () => {
     const { result } = renderHook(() => usePdfUsage(), { wrapper });
     await waitFor(() => expect(result.current.data).toBeDefined());
     expect(result.current.data?.isLocked).toBe(true);
+  });
+
+  it('recognizes the server-managed lifetime entitlement without a usage cap', async () => {
+    vi.mocked(useAuth).mockReturnValue({ user: { id: 'owner' } } as never);
+    from.mockReturnValue(makeBuilder({ data: { pdf_count: 999999, subscription_status: 'active',
+      subscription_expires_at: '9999-12-31T00:00:00Z', subscription_lifetime: true }, error: null }));
+    const { result } = renderHook(() => usePdfUsage(), { wrapper });
+    await waitFor(() => expect(result.current.data?.lifetime).toBe(true));
+    expect(result.current.data?.isLocked).toBe(false);
+    expect(result.current.data?.limit).toBeNull();
   });
 
   it('downgrades an active-but-past-expiry subscription to expired', async () => {

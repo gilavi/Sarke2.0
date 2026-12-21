@@ -1,3 +1,7 @@
+## 2026-12-21: Support console and permanent owner access
+
+Android support chat beside the bell, private file exchange, MFA-protected staff inbox and a server-managed lifetime principal entitlement. See [SUPPORT_CONSOLE.md](SUPPORT_CONSOLE.md).
+
 # AI Agent Briefing — Hubble
 
 > Android price display is mirrored and parity-tested against the shared JSON offer; Metro excludes server folders. Live BOG API verified 24.99 GEL; bank browser preview was blocked by the network filter, so no real charge is claimed.

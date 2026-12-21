@@ -19,6 +19,7 @@ export default function Subscribe() {
   const [error, setError] = useState('');
   const [email, setEmail] = useState('');
   const running = useRef(false);
+  const [lifetime, setLifetime] = useState(false);
   useEffect(() => {
     let cancelled = false;
     // Scrub one-time/legacy tokens before any navigation or third-party request.
@@ -29,7 +30,10 @@ export default function Subscribe() {
       const { data: { session } } = await supabase.auth.getSession();
       if (cancelled) return;
       if (!session) { navigate('/login', { replace: true, state: { from: '/subscribe' } }); return; }
-      setEmail(session.user?.email ?? ''); setReady(true);
+      const entitlement = await supabase.from('users').select('subscription_lifetime').eq('id', session.user.id).single();
+      if (entitlement.error) throw entitlement.error;
+      if (cancelled) return;
+      setLifetime(entitlement.data.subscription_lifetime); setEmail(session.user?.email ?? ''); setReady(true);
     })().catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : 'ავტორიზაცია ვერ მოხერხდა.'); });
     return () => { cancelled = true; };
   }, [entry, navigate]);
@@ -48,15 +52,17 @@ export default function Subscribe() {
     <CardContent className="space-y-5">
       <h2 className="text-2xl font-bold">Hubble Pro</h2>
       <p>{email}</p>
+      {lifetime ? <p className="text-xl font-bold">მუდმივი სრული წვდომა უკვე აქტიურია. გადახდა არ გჭირდება.</p> : <>
       <p className="text-4xl font-bold">₾{ACTIVATION_PRICE_LABEL}</p>
       <p>სრული წვდომა — 30 კალენდარული დღე</p>
       <ul className="space-y-2"><li>შეუზღუდავი PDF გენერაცია</li><li>ყველა შაბლონი და ფუნქცია</li><li>ისტორია და არქივი</li></ul>
       <p className="text-sm">ერთჯერადი გადახდა. პაკეტი ავტომატურად არ განახლდება და თანხა ავტომატურად არ ჩამოგეჭრებათ.</p>
+      </>}
       {error && <p role="alert" className="text-red-600">{error}</p>}
       {!ready && !error && <p role="status">ავტორიზაცია მოწმდება…</p>}
-      <Button className="w-full bg-[#E6F25A] text-[#17181A] hover:bg-[#d4e140]" disabled={!ready || busy} onClick={pay}>
+      {!lifetime && <Button className="w-full bg-[#E6F25A] text-[#17181A] hover:bg-[#d4e140]" disabled={!ready || busy} onClick={pay}>
         {busy ? 'გადახდის გვერდი იხსნება…' : `გადახდა ₾${ACTIVATION_PRICE_LABEL}`}
-      </Button>
+      </Button>}
       {entry.mobile && <Button variant="outline" className="w-full" onClick={() => window.location.assign(appPaymentReturn(null, false))}>აპლიკაციაში დაბრუნება</Button>}
     </CardContent></Card></AuthLayout>;
 }

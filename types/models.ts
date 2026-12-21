@@ -62,6 +62,7 @@ export interface AppUser {
   pdf_count?: number;
   /** Paid access requires active status and a future expiry. Legacy 'free' means inactive, not a plan. */
   subscription_status?: 'free' | 'active' | 'expired';
+  subscription_lifetime?: boolean;
   subscription_expires_at?: string | null;
   /** BOG recurring-payment card token for renewals. Added in migration 0028. */
   bog_card_token?: string | null;
@@ -804,3 +805,6 @@ export interface CheckoutHandoff {
 export interface AccountDeletionState { user_id: string; requested_at: string; }
 /** Server-only manifest: remove bytes through Storage API before acknowledgement. */
 export interface AccountDeletionFile { user_id: string; bucket_id: string; object_name: string; }
+
+/** Server-managed support membership; user metadata is never authority. */
+export interface SupportStaff { id: string; role: 'owner' | 'operator'; active: boolean; created_at: string }

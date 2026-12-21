@@ -1967,6 +1967,7 @@ export type Database = {
           saved_signature_url: string | null
           subscription_cancelled_at: string | null
           subscription_expires_at: string | null
+          subscription_lifetime: boolean
           subscription_status: string
           tc_accepted_at: string | null
           tc_accepted_version: string | null
@@ -1983,6 +1984,7 @@ export type Database = {
           saved_signature_url?: string | null
           subscription_cancelled_at?: string | null
           subscription_expires_at?: string | null
+          subscription_lifetime?: boolean
           subscription_status?: string
           tc_accepted_at?: string | null
           tc_accepted_version?: string | null
@@ -1999,6 +2001,7 @@ export type Database = {
           saved_signature_url?: string | null
           subscription_cancelled_at?: string | null
           subscription_expires_at?: string | null
+          subscription_lifetime?: boolean
           subscription_status?: string
           tc_accepted_at?: string | null
           tc_accepted_version?: string | null
