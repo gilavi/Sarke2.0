@@ -18,6 +18,7 @@ export function AdminOverview({ onUsers, onSupport }: { onUsers: (filter: UserFi
         <button className="admin-stat" onClick={() => onUsers('all')}><span>სულ რეგისტრირებული</span><strong>{d.total}</strong><small>ყველა არსებული ანგარიში <ArrowRight size={15} /></small></button>
         <button className="admin-stat active" onClick={() => onUsers('active')}><span>აქტიური პაკეტი</span><strong>{d.active}</strong><small>თვიური და უვადო წვდომა <ArrowRight size={15} /></small></button>
         <button className="admin-stat" onClick={() => onUsers('inactive')}><span>არააქტიური პაკეტი</span><strong>{d.inactive}</strong><small>აპლიკაციის გამოყენება შეზღუდულია <ArrowRight size={15} /></small></button>
+        <article className="admin-stat admin-stat-deleted" aria-label="წაშლილი ანგარიშები"><span>წაშლილი ანგარიშები</span><strong>{d.deleted_accounts}</strong><small>დასრულებული წაშლები · {formatDate(d.deletion_tracking_started_at)}-დან</small></article>
       </div>
       <div className="admin-summary-grid"><article className="admin-summary"><h2>აქტიური წვდომის განაწილება</h2>
         <div className="admin-breakdown"><span>თვიური სრული პაკეტი</span><strong>{d.monthly_active}</strong></div>
@@ -28,6 +29,7 @@ export function AdminOverview({ onUsers, onSupport }: { onUsers: (filter: UserFi
         <div className="admin-breakdown"><span>წაუკითხავი მიმოწერები</span><strong>{d.unread_chats}</strong></div>
         <button onClick={onSupport}>საფორთის გახსნა <ArrowRight size={18} /></button>
       </article></div>
+      <p className="admin-note">წაშლილი ანგარიშების რაოდენობა აღირიცხება {formatDate(d.deletion_tracking_started_at, true)}-დან. მანამდე წაშლილი ანგარიშები ამ რიცხვში არ შედის. ინახება მხოლოდ ჯამური რაოდენობა, მომხმარებლის მონაცემების გარეშე.</p>
       <p className="admin-note">ვადაგასული პაკეტი ავტომატურად ითვლება არააქტიურად. წაშლილი და წაშლის პროცესში მყოფი ანგარიშები არ ითვლება. განახლებულია: {formatDate(d.as_of, true)}.</p>
     </>}
   </section>;

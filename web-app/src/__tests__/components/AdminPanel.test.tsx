@@ -21,7 +21,7 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
   rpc.mockImplementation(async (name: string) => name === 'admin_users'
     ? { data: { items: [user], total: 1, as_of: '2026-12-21T10:00:00Z' }, error: null }
-    : { data: { total: 5, active: 2, inactive: 3, lifetime: 1, monthly_active: 1, registered_30_days: 5, unread_chats: 0, as_of: '2026-12-21T10:00:00Z' }, error: null });
+    : { data: { total: 5, active: 2, inactive: 3, lifetime: 1, monthly_active: 1, registered_30_days: 5, unread_chats: 0, deleted_accounts: 3, deletion_tracking_started_at: '2026-12-21T10:00:00Z', as_of: '2026-12-21T10:00:00Z' }, error: null });
 });
 describe('owner administration', () => {
   it('requires review before changing email and uses the saved address for recovery', async () => {

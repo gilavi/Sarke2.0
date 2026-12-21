@@ -8,7 +8,8 @@ export type AdminUser = {
   granted_at: string | null;
 };
 export type Overview = { total: number; active: number; inactive: number; lifetime: number;
-  monthly_active: number; registered_30_days: number; unread_chats: number; as_of: string };
+  monthly_active: number; registered_30_days: number; unread_chats: number; as_of: string;
+  deleted_accounts: number; deletion_tracking_started_at: string };
 export type UserPage = { items: AdminUser[]; total: number; as_of: string };
 export type ProfileEdit = { firstName: string; lastName: string; email: string };
 
