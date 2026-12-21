@@ -1,5 +1,7 @@
 # What's New — Hubble Changelog
 
+> 2026-12-21: paid-only packages; no PDF quantity cap. Inactive/expired packages require activation. See PAID_PACKAGE_ONLY.md.
+
 > 2026-12-17: web deployment and root E2E runners pinned to Ubuntu 24.04 because the locked
 > Playwright version rejects Ubuntu 26.04; all smoke-test guards remain enabled.
 

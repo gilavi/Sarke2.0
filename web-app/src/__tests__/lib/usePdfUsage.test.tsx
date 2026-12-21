@@ -35,7 +35,7 @@ describe('usePdfUsage', () => {
     expect(from).not.toHaveBeenCalled();
   });
 
-  it('returns a free-plan usage record by default', async () => {
+  it('requires activation even below the previous quota', async () => {
     vi.mocked(useAuth).mockReturnValue({ user: { id: 'u1' } } as never);
     from.mockReturnValue(makeBuilder({
       data: { pdf_count: 5, subscription_status: 'free', subscription_expires_at: null, subscription_cancelled_at: null },
@@ -45,15 +45,15 @@ describe('usePdfUsage', () => {
     await waitFor(() => expect(result.current.data).toBeDefined());
     expect(result.current.data).toEqual({
       count: 5,
-      limit: 30,
-      isLocked: false,
+      limit: null,
+      isLocked: true,
       status: 'free',
       expiresAt: null,
       cancelledAt: null,
     });
   });
 
-  it('locks the row at the free limit and treats >= as isLocked', async () => {
+  it('keeps an inactive package locked regardless of historical usage', async () => {
     vi.mocked(useAuth).mockReturnValue({ user: { id: 'u1' } } as never);
     from.mockReturnValue(makeBuilder({
       data: { pdf_count: 30, subscription_status: 'free', subscription_expires_at: null, subscription_cancelled_at: null },
@@ -76,11 +76,11 @@ describe('usePdfUsage', () => {
     expect(result.current.data?.status).toBe('expired');
   });
 
-  it('keeps an active, unexpired subscription unlocked', async () => {
+  it.each([0, 29, 30, 999, 1000, 1000000])('keeps a paid package unlocked at count %i', async count => {
     vi.mocked(useAuth).mockReturnValue({ user: { id: 'u1' } } as never);
     const future = new Date(NOW + 86_400_000).toISOString();
     from.mockReturnValue(makeBuilder({
-      data: { pdf_count: 50, subscription_status: 'active', subscription_expires_at: future, subscription_cancelled_at: null },
+      data: { pdf_count: count, subscription_status: 'active', subscription_expires_at: future, subscription_cancelled_at: null },
       error: null,
     }));
     const { result } = renderHook(() => usePdfUsage(), { wrapper });
@@ -88,6 +88,14 @@ describe('usePdfUsage', () => {
     expect(result.current.data?.status).toBe('active');
     expect(result.current.data?.isLocked).toBe(false);
   });
+});
+
+it.each([null, 'invalid', new Date(NOW).toISOString()])('requires a strictly future expiry (%s)', async expiry => {
+  vi.mocked(useAuth).mockReturnValue({ user: { id: 'u1' } } as never);
+  from.mockReturnValue(makeBuilder({ data: { pdf_count: 0, subscription_status: 'active', subscription_expires_at: expiry }, error: null }));
+  const { result } = renderHook(() => usePdfUsage(), { wrapper });
+  await waitFor(() => expect(result.current.data).toBeDefined());
+  expect(result.current.data?.isLocked).toBe(true);
 });
 
 describe('useInvalidatePdfUsage', () => {

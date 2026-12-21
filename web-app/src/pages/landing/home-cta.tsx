@@ -5,7 +5,6 @@ import { routes } from '@/app/routes';
 import { REGULATIONS } from '@/lib/data/regulations';
 import { DotGrid } from '@/components/marketing/BrandPattern';
 import { Kicker, SectionHeading } from './shared';
-import { freeFeatures } from './marketing-data';
 
 // ─── Price teaser ───────────────────────────────────────────────────────────────
 export function PriceTeaser() {
@@ -18,24 +17,13 @@ export function PriceTeaser() {
           initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
           className="text-lg text-neutral-500 mb-10"
         >
-          დაიწყე უფასოდ — გადაიხადე მხოლოდ მაშინ, როცა გაიზრდები.
+          ერთი პაკეტი — შეუზღუდავი მუშაობა 30 კალენდარული დღით.
         </motion.p>
 
         <motion.div
           initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left mb-8"
+          className="max-w-md mx-auto text-left mb-8"
         >
-          <div className="rounded-2xl border border-neutral-200 bg-white p-7 transition-transform duration-300 hover:-translate-y-1">
-            <p className="text-sm font-semibold text-neutral-400 uppercase tracking-wide mb-1">უფასო</p>
-            <p className="text-4xl font-black text-neutral-900 mb-5">₾0<span className="text-sm font-normal text-neutral-500"> / თვეში</span></p>
-            <ul className="space-y-2.5">
-              {freeFeatures.map(f => (
-                <li key={f} className="flex items-center gap-2 text-sm text-neutral-600">
-                  <Check size={15} className="text-safety-500 shrink-0" />{f}
-                </li>
-              ))}
-            </ul>
-          </div>
           <div className="relative overflow-hidden rounded-2xl border-2 border-safety-500 bg-safety-500 p-7 text-white transition-transform duration-300 hover:-translate-y-1">
             <DotGrid id="price-pro-dots" className="pointer-events-none absolute inset-0 h-full w-full text-white/[0.14]" />
             <div className="relative">

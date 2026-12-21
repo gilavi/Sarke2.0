@@ -2,7 +2,6 @@ import { Modal } from '@mantine/core';
 import { CheckCircle2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { PDF_FREE_LIMIT } from '@/lib/pdfGate';
 
 const FEATURES = [
   'შეუზღუდავი PDF გენერაცია',
@@ -14,16 +13,11 @@ const FEATURES = [
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Headline override - defaults to "{LIMIT} უფასო PDF ამოიწურა" */
+  /** Optional activation headline. */
   headline?: string;
 }
 
-/**
- * Shown when the user exhausts their free PDF limit (or clicks "Upgrade" from
- * the subscription card). Mirrors the mobile components/PaywallModal.tsx -
- * unlike mobile (which opens an SFAuthenticationSession) the web variant
- * navigates to the existing /subscribe route in-place.
- */
+/** Paid-package activation modal; no usage quota is offered. */
 export function PaywallModal({ open, onOpenChange, headline }: Props) {
   const navigate = useNavigate();
 
@@ -52,7 +46,7 @@ export function PaywallModal({ open, onOpenChange, headline }: Props) {
         </div>
 
         <h2 className="mt-4 font-display text-2xl font-bold text-neutral-900">
-          {headline ?? `${PDF_FREE_LIMIT} უფასო PDF ამოიწურა`}
+          {headline ?? 'პროფილის აქტივაცია'}
         </h2>
         <p className="mt-1 text-sm text-neutral-500">
           განაგრძეთ შეუზღუდავი შემოწმებებით და PDF რეპორტებით
@@ -69,12 +63,12 @@ export function PaywallModal({ open, onOpenChange, headline }: Props) {
 
         <div className="mt-5">
           <div className="font-display text-3xl font-extrabold text-neutral-900">₾0.50 / 30 დღე</div>
-          <div className="mt-1 text-xs text-neutral-500">გამოწერის გაუქმება ნებისმიერ დროს</div>
+          <div className="mt-1 text-xs text-neutral-500">ერთჯერადი გადახდა · ავტომატურად არ განახლდება</div>
         </div>
 
         <div className="mt-5 w-full space-y-2">
           <Button onClick={handleSubscribe} className="w-full" size="lg">
-            გამოწერის გააქტიურება
+            პროფილის აქტივაცია
           </Button>
           <Button
             variant="ghost"

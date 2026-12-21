@@ -6,7 +6,6 @@ import { Paper, Skeleton } from '@mantine/core';
 import { useAuth } from '@/lib/auth';
 import { usePdfUsage, useInvalidatePdfUsage } from '@/lib/usePdfUsage';
 import { cancelSubscription } from '@/lib/subscription';
-import { PdfUsageBar } from './PdfUsageBar';
 import { useNavigate } from 'react-router-dom';
 import { fmtDateKa } from '@/lib/utils';
 import { humanizeError } from '@/lib/errors';
@@ -30,7 +29,7 @@ export function SubscriptionCard() {
     return <Skeleton height={64} radius="md" />;
   }
 
-  const { status, count, limit, expiresAt, cancelledAt } = usage;
+  const { status, expiresAt, cancelledAt } = usage;
   const cancelled = !!cancelledAt;
 
   const handleCancel = async () => {
@@ -132,14 +131,7 @@ export function SubscriptionCard() {
           <AlertTriangle size={16} className="shrink-0" />
           <span className="text-sm font-semibold">გამოწერა ამოიწურა</span>
         </div>
-        <div className="flex flex-1 items-center gap-3 min-w-0">
-          <span className="text-sm text-neutral-600 dark:text-neutral-400">
-            PDF: {count} / {limit}
-          </span>
-          <div className="flex-1 min-w-0 max-w-xs">
-            <PdfUsageBar value={count} max={limit} locked />
-          </div>
-        </div>
+        <p className="flex-1 text-sm text-neutral-500">წვდომის გასაგრძელებლად გაააქტიურეთ პაკეტი.</p>
         <button
           onClick={() => navigate('/subscribe')}
           className="shrink-0 flex items-center gap-1 text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
@@ -150,20 +142,15 @@ export function SubscriptionCard() {
     );
   }
 
-  /* ── Free plan ── */
+  /* Inactive package */
   return (
     <Paper withBorder radius="md" className="flex items-center gap-4 border-neutral-200 bg-neutral-50 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-800/40">
       <div className="flex flex-1 flex-wrap items-center gap-x-5 gap-y-1 min-w-0">
-        <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">უფასო გეგმა</span>
-        <span className={cn('text-sm', count >= limit ? 'font-semibold text-amber-700' : 'text-neutral-600 dark:text-neutral-400')}>
-          PDF: {count} / {limit}
-        </span>
-        <div className="min-w-[120px] max-w-xs flex-1">
-          <PdfUsageBar value={count} max={limit} locked={count >= limit} />
-        </div>
+        <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">პაკეტი არ არის აქტიური</span>
+        <span className="text-sm text-neutral-500">₾0.50 / 30 კალენდარული დღე · შეუზღუდავი მუშაობა</span>
       </div>
       <Button onClick={() => navigate('/subscribe')} size="sm" className="shrink-0 gap-1.5">
-        PRO-ზე გადასვლა <ArrowRight size={14} />
+        პროფილის აქტივაცია <ArrowRight size={14} />
       </Button>
     </Paper>
   );

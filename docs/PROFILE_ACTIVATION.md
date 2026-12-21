@@ -1,5 +1,7 @@
 # Android profile activation — 2026-12-17
 
+> 2026-12-21: paid-only packages; no PDF quantity cap. Inactive/expired packages require activation. See PAID_PACKAGE_ONLY.md.
+
 Package: **0.50 GEL, 30 calendar days, one-time payment**. There is no automatic
 renewal or saved-card charge. Renewals extend an existing active expiry by 30 days.
 

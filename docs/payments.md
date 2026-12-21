@@ -1,5 +1,7 @@
 # Payments — Hubble Pro subscriptions
 
+> 2026-12-21: paid-only packages; no PDF quantity cap. Inactive/expired packages require activation. See PAID_PACKAGE_ONLY.md.
+
 > 2026-12-17: new 0.50 GEL / 30-day verified checkout and Android profile
 > activation. See [current flow](PROFILE_ACTIVATION.md); prior prices are legacy.
 

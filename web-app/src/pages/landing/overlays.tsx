@@ -28,7 +28,7 @@ export function StickyMobileBar() {
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-safety-500 shrink-0">
             <HubbleLogo className="h-5 w-auto text-white" />
           </div>
-          <p className="flex-1 min-w-0 text-sm font-semibold text-neutral-900 truncate">HUBBLE გადმოწერე უფასოდ</p>
+          <p className="flex-1 min-w-0 text-sm font-semibold text-neutral-900 truncate">გადმოწერე HUBBLE</p>
           <Link
             to={routes.register}
             className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-black px-3 py-2 text-xs font-semibold text-white"
@@ -89,7 +89,7 @@ export function ExitIntentPopup() {
               </div>
               <div>
                 <p className="font-bold text-neutral-900">დაველოდე!</p>
-                <p className="text-sm text-neutral-500">3 PDF უფასოდ →</p>
+                <p className="text-sm text-neutral-500">სრული პაკეტის აქტივაცია →</p>
               </div>
             </div>
             {!submitted ? (

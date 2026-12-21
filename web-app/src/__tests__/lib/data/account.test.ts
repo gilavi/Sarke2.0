@@ -19,13 +19,13 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('getAccountUsage', () => {
-  it('defaults to free / 0 PDFs / limit 30 when the row is empty', async () => {
+  it('returns an inactive account without a quota when the row is empty', async () => {
     from.mockReturnValue(makeBuilder({ data: null, error: null }));
     expect(await getAccountUsage('u1')).toEqual({
       status: 'free',
       expiresAt: null,
       pdfCount: 0,
-      pdfLimit: 30,
+      pdfLimit: null,
     });
   });
 

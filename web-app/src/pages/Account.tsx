@@ -273,12 +273,12 @@ export default function Account() {
               {usage?.status === 'expired' && (
                 <span className="flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400">
                   <AlertTriangle size={11} className="shrink-0" />
-                  გამოწერა ამოიწურა · PDF: {usage.count}/{usage.limit}
+                  პაკეტის ვადა ამოიწურა
                 </span>
               )}
               {usage?.status === 'free' && (
                 <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
-                  უფასო გეგმა · PDF: {usage.count}/{usage.limit}
+                  პაკეტი არ არის აქტიური
                 </span>
               )}
             </div>

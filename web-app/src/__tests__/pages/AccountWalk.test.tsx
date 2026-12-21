@@ -56,19 +56,19 @@ beforeEach(() => {
 });
 
 describe('Account - pdf-usage variants', () => {
-  it('renders the FREE state with the PRO button + usage counter', () => {
+  it('renders the inactive state without a quota counter', () => {
     vi.mocked(usePdfUsage).mockReturnValue({
-      data: { status: 'free', count: 5, limit: 30, isLocked: false, expiresAt: null, cancelledAt: null },
+      data: { status: 'free', count: 5, limit: null, isLocked: false, expiresAt: null, cancelledAt: null },
       isLoading: false,
     } as never);
     renderPage(<Account />);
-    expect(screen.getByText(/უფასო გეგმა · PDF: 5\/30/)).toBeInTheDocument();
+    expect(screen.getByText(/პაკეტი არ არის აქტიური/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /PRO/ })).toBeInTheDocument();
   });
 
   it('renders the ACTIVE PRO state with cancel button', () => {
     vi.mocked(usePdfUsage).mockReturnValue({
-      data: { status: 'active', count: 100, limit: 30, isLocked: false, expiresAt: '2026-12-01', cancelledAt: null },
+      data: { status: 'active', count: 100, limit: null, isLocked: false, expiresAt: '2026-12-01', cancelledAt: null },
       isLoading: false,
     } as never);
     renderPage(<Account />);
@@ -79,11 +79,11 @@ describe('Account - pdf-usage variants', () => {
 
   it('renders the EXPIRED state with the renewal CTA', () => {
     vi.mocked(usePdfUsage).mockReturnValue({
-      data: { status: 'expired', count: 30, limit: 30, isLocked: true, expiresAt: '2025-01-01', cancelledAt: null },
+      data: { status: 'expired', count: 30, limit: null, isLocked: true, expiresAt: '2025-01-01', cancelledAt: null },
       isLoading: false,
     } as never);
     renderPage(<Account />);
-    expect(screen.getByText(/გამოწერა ამოიწურა/)).toBeInTheDocument();
+    expect(screen.getByText(/პაკეტის ვადა ამოიწურა/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /PRO/ })).toBeInTheDocument();
   });
 });
@@ -91,7 +91,7 @@ describe('Account - pdf-usage variants', () => {
 describe('Account - interactions', () => {
   it('clicking the appearance toggle calls toggleMode', () => {
     vi.mocked(usePdfUsage).mockReturnValue({
-      data: { status: 'free', count: 0, limit: 30, isLocked: false, expiresAt: null, cancelledAt: null },
+      data: { status: 'free', count: 0, limit: null, isLocked: false, expiresAt: null, cancelledAt: null },
       isLoading: false,
     } as never);
     renderPage(<Account />);
@@ -101,7 +101,7 @@ describe('Account - interactions', () => {
 
   it('clicking "პროფილის რედაქტირება" opens the profile modal', async () => {
     vi.mocked(usePdfUsage).mockReturnValue({
-      data: { status: 'free', count: 0, limit: 30, isLocked: false, expiresAt: null, cancelledAt: null },
+      data: { status: 'free', count: 0, limit: null, isLocked: false, expiresAt: null, cancelledAt: null },
       isLoading: false,
     } as never);
     renderPage(<Account />);
@@ -112,7 +112,7 @@ describe('Account - interactions', () => {
 
   it('clicking "პაროლის შეცვლა" opens the password modal', async () => {
     vi.mocked(usePdfUsage).mockReturnValue({
-      data: { status: 'free', count: 0, limit: 30, isLocked: false, expiresAt: null, cancelledAt: null },
+      data: { status: 'free', count: 0, limit: null, isLocked: false, expiresAt: null, cancelledAt: null },
       isLoading: false,
     } as never);
     renderPage(<Account />);

@@ -32,20 +32,20 @@ describe('SubscriptionCard', () => {
     expect(container.firstChild).toBeTruthy();
   });
 
-  it('renders the free-plan card with the PDF counter and CTA', () => {
+  it('renders activation without a quota counter', () => {
     vi.mocked(usePdfUsage).mockReturnValue({
-      data: { status: 'free', count: 5, limit: 30, isLocked: false, expiresAt: null, cancelledAt: null },
+      data: { status: 'free', count: 5, limit: null, isLocked: false, expiresAt: null, cancelledAt: null },
       isLoading: false,
     } as never);
     renderWithRouter(<SubscriptionCard />);
-    expect(screen.getByText('უფასო გეგმა')).toBeInTheDocument();
-    expect(screen.getByText('PDF: 5 / 30')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /PRO-ზე გადასვლა/ })).toBeInTheDocument();
+    expect(screen.getByText('პაკეტი არ არის აქტიური')).toBeInTheDocument();
+    expect(screen.queryByText(/PDF:.*\//)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /პროფილის აქტივაცია/ })).toBeInTheDocument();
   });
 
   it('renders the active PRO state with the unlimited-PDF badge', () => {
     vi.mocked(usePdfUsage).mockReturnValue({
-      data: { status: 'active', count: 100, limit: 30, isLocked: false, expiresAt: '2026-12-01', cancelledAt: null },
+      data: { status: 'active', count: 100, limit: null, isLocked: false, expiresAt: '2026-12-01', cancelledAt: null },
       isLoading: false,
     } as never);
     renderWithRouter(<SubscriptionCard />);
@@ -56,7 +56,7 @@ describe('SubscriptionCard', () => {
 
   it('renders the expired state with a renewal button', () => {
     vi.mocked(usePdfUsage).mockReturnValue({
-      data: { status: 'expired', count: 30, limit: 30, isLocked: true, expiresAt: '2025-01-01', cancelledAt: null },
+      data: { status: 'expired', count: 30, limit: null, isLocked: true, expiresAt: '2025-01-01', cancelledAt: null },
       isLoading: false,
     } as never);
     renderWithRouter(<SubscriptionCard />);
@@ -68,9 +68,9 @@ describe('SubscriptionCard', () => {
 describe('PaywallModal', () => {
   it('renders the headline and the feature list when open', () => {
     renderWithRouter(<PaywallModal open onOpenChange={() => {}} />);
-    expect(screen.getByText(/30 უფასო PDF ამოიწურა/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'პროფილის აქტივაცია' })).toBeInTheDocument();
     expect(screen.getByText('შეუზღუდავი PDF გენერაცია')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'გამოწერის გააქტიურება' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'პროფილის აქტივაცია' })).toBeInTheDocument();
   });
 
   it('honors a custom headline', () => {

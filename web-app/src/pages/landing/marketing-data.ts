@@ -62,18 +62,17 @@ export const audiences: { Icon: LucideIcon; title: string; desc: string }[] = [
   { Icon: HardHat, title: 'ობიექტის მენეჯერი', desc: 'რეალურ დროში ხედავ რა შემოწმდა და რა ვადაგადაცილებულია.' },
 ];
 
-export const freeFeatures = ['3 PDF გენერაცია', 'ყველა შაბლონი', 'GPS ფოტოები', 'ციფრული ხელმოწერები'];
-export const proFeatures = ['შეუზღუდავი PDF', 'ყველა უფასო ფუნქცია +', 'PDF ისტორია', 'პრიორიტეტული მხარდაჭერა', 'ყოველი ახალი შაბლონი'];
+export const proFeatures = ['შეუზღუდავი PDF', 'ყველა შაბლონი და ფუნქცია', 'PDF ისტორია', 'პრიორიტეტული მხარდაჭერა', 'ყოველი ახალი შაბლონი'];
 
-/** Free vs PRO feature-by-feature comparison for the dedicated Pricing page. */
-export const pricingComparison: { feature: string; free: boolean | string; pro: boolean | string }[] = [
-  { feature: 'PDF გენერაცია', free: '3 / თვეში', pro: 'შეუზღუდავი' },
-  { feature: 'ყველა შემოწმების შაბლონი', free: true, pro: true },
-  { feature: 'GPS ფოტო ტეგირება', free: true, pro: true },
-  { feature: 'ციფრული ხელმოწერები', free: true, pro: true },
-  { feature: 'PDF ისტორია და არქივი', free: false, pro: true },
-  { feature: 'პრიორიტეტული მხარდაჭერა', free: false, pro: true },
-  { feature: 'ახალი შაბლონები პირველ რიგში', free: false, pro: true },
+/** Features included in the paid package. */
+export const pricingComparison: { feature: string; pro: boolean | string }[] = [
+  { feature: 'PDF გენერაცია', pro: 'შეუზღუდავი' },
+  { feature: 'ყველა შემოწმების შაბლონი', pro: true },
+  { feature: 'GPS ფოტო ტეგირება', pro: true },
+  { feature: 'ციფრული ხელმოწერები', pro: true },
+  { feature: 'PDF ისტორია და არქივი', pro: true },
+  { feature: 'პრიორიტეტული მხარდაჭერა', pro: true },
+  { feature: 'ახალი შაბლონები პირველ რიგში', pro: true },
 ];
 
 export const faqs: FAQItem[] = [
@@ -86,10 +85,10 @@ export const faqs: FAQItem[] = [
 ];
 
 export const pricingFaqs: FAQItem[] = [
-  { q: 'უფასო ტარიფი მართლა უფასოა?', a: 'დიახ. უფასო ტარიფი მოიცავს 3 PDF-ს თვეში, ყველა შაბლონს, GPS ფოტოებსა და ხელმოწერებს საკრედიტო ბარათის გარეშე.' },
+  { q: 'რას მოიცავს პაკეტი?', a: 'აქტიური პაკეტი გაძლევს შეუზღუდავ მუშაობას, PDF გენერაციას და ყველა შაბლონს 30 კალენდარული დღის განმავლობაში.' },
   { q: 'როგორ ხდება PRO-ზე გადახდა?', a: 'PRO პაკეტი ღირს ₾0.50 და მოქმედებს 30 კალენდარული დღე. გადახდა ხდება საქართველოს ბანკის გვერდზე. თანხა ავტომატურად არ ჩამოგეჭრებათ.' },
   { q: 'კორპორატიული ტარიფი გაქვს?', a: '5-ზე მეტი სპეციალისტისთვის გთავაზობთ კორპორატიულ ტარიფს. დაგვიკავშირდით: hello@hubble.ge' },
-  { q: 'შემიძლია ტარიფის შეცვლა?', a: 'დიახ ნებისმიერ დროს გადახვალ PRO-ზე ან დაბრუნდები უფასოზე. შეზღუდვა არ არის.' },
+  { q: 'რა ხდება პაკეტის ვადის გასვლის შემდეგ?', a: 'მუშაობის გასაგრძელებლად საჭიროა პაკეტის ხელახალი აქტივაცია. შენახული მონაცემები შენარჩუნდება.' },
 ];
 
 export const aboutFaqs: FAQItem[] = [
@@ -174,7 +173,7 @@ export const testimonials: { quote: string; name: string; role: string; initials
 /** Final CTA band copy. */
 export const ctaBand = {
   title: 'მზად ხარ ქაღალდი ციფრულით ჩაანაცვლო?',
-  subtitle: '3 PDF უფასოდ. საკრედიტო ბარათი არ გჭირდება. დანერგვა წუთებში.',
+  subtitle: 'სრული წვდომა — ₾0.50 / 30 კალენდარული დღე. შეუზღუდავი მუშაობა.',
 };
 
 /** Placeholder blog articles for the Legislation page TODO: real articles. */

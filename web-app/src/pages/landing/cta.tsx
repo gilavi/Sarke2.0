@@ -28,7 +28,7 @@ export function CTABand({ variant = 'default' }: { variant?: 'default' | 'downlo
           ) : (
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link to={routes.register} className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-safety-700 hover:bg-safety-50 transition-colors">
-                დაიწყე უფასოდ <ArrowRight size={16} />
+                შექმენი ანგარიში <ArrowRight size={16} />
               </Link>
               <Link to={routes.contact} className="inline-flex items-center rounded-xl border border-white/30 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors">
                 დაგვიკავშირდი

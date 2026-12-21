@@ -67,7 +67,7 @@ const resources = {
         downloadApp: 'აპლიკაციის ჩამოტვირთვა',
         signOut: 'გასვლა',
         planPro: 'PRO',
-        planFree: 'Free',
+        planFree: 'არააქტიური',
       },
       // User-facing error copy. Raw Postgres/Supabase/network messages are mapped
       // to these via lib/errors.ts → humanizeError(). Keep them short and actionable.
@@ -148,7 +148,7 @@ const resources = {
         downloadApp: 'Download the app',
         signOut: 'Sign out',
         planPro: 'PRO',
-        planFree: 'Free',
+        planFree: 'Inactive',
       },
       errors: {
         notAuthorized: "You don't have permission for this action.",

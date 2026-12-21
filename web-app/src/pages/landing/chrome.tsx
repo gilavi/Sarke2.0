@@ -62,7 +62,7 @@ export function Navbar() {
             to={routes.register}
             className="hidden md:inline-flex items-center rounded-xl bg-graphite-900 px-4 py-2 text-sm font-semibold text-offwhite hover:bg-graphite-800 transition-colors"
           >
-            დაიწყე უფასოდ
+            შექმენი ანგარიში
           </Link>
           <button
             onClick={() => setOpen(v => !v)}
@@ -103,7 +103,7 @@ export function Navbar() {
               onClick={() => setOpen(false)}
               className="mt-1 w-full rounded-xl bg-safety-500 px-4 py-2.5 text-sm font-semibold text-white text-center"
             >
-              უფასოდ სცადე
+              შექმენი ანგარიში
             </Link>
           </motion.div>
         )}

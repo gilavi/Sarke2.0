@@ -6,13 +6,10 @@ export interface AccountUsage {
   status: SubscriptionStatus;
   expiresAt: string | null;
   pdfCount: number;
-  pdfLimit: number;
+  pdfLimit: null;
 }
 
-// Mirrors PDF_FREE_LIMIT in lib/pdfGate.ts. Per CLAUDE.md memory, the
-// soft-launch limit is 30; intentionally hard-coded here so the web view
-// matches the mobile gate without an extra RPC.
-const PDF_FREE_LIMIT = 30;
+// Usage is statistical; an active package has no quantity quota.
 
 export async function getAccountUsage(userId: string): Promise<AccountUsage> {
   const { data, error } = await supabase
@@ -23,17 +20,12 @@ export async function getAccountUsage(userId: string): Promise<AccountUsage> {
   if (error) throw new Error(error.message);
   let status = ((data?.subscription_status as string) ?? 'free') as SubscriptionStatus;
   const expiresAt = (data?.subscription_expires_at as string | null) ?? null;
-  if (status === 'active' && expiresAt) {
-    const expiry = new Date(expiresAt);
-    if (!Number.isNaN(expiry.getTime()) && expiry.getTime() < Date.now()) {
-      status = 'lapsed';
-    }
-  }
+  if (status === 'active' && !(expiresAt && Date.parse(expiresAt) > Date.now())) status = 'lapsed';
   return {
     status,
     expiresAt,
     pdfCount: (data?.pdf_count as number | null) ?? 0,
-    pdfLimit: PDF_FREE_LIMIT,
+    pdfLimit: null,
   };
 }
 
