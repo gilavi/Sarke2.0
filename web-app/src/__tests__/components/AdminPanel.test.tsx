@@ -19,7 +19,7 @@ beforeEach(() => {
   cleanup(); rpc.mockReset(); invoke.mockReset(); invoke.mockResolvedValue({ data: { ok: true }, error: null });
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
   HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
-  rpc.mockImplementation(async (name: string) => name === 'admin_users'
+  rpc.mockImplementation(async (name: string) => name === 'admin_users_filtered'
     ? { data: { items: [user], total: 1, as_of: '2026-12-21T10:00:00Z' }, error: null }
     : { data: { total: 5, active: 2, inactive: 3, lifetime: 1, monthly_active: 1, registered_30_days: 5, unread_chats: 0, deleted_accounts: 3, deletion_tracking_started_at: '2026-12-21T10:00:00Z', as_of: '2026-12-21T10:00:00Z' }, error: null });
 });
@@ -69,7 +69,7 @@ describe('owner administration', () => {
   it('opens the owner overview and follows the inactive-user filter', async () => {
     mount(<ConsoleShell userId="owner" role="owner" />);
     fireEvent.click(await screen.findByRole('button', { name: /არააქტიური პაკეტი/ }));
-    await waitFor(() => expect(rpc).toHaveBeenCalledWith('admin_users', { p_search: '', p_filter: 'inactive', p_offset: 0, p_limit: 25 }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('admin_users_filtered', { p_search: '', p_filter: 'inactive', p_from: null, p_to: null, p_sort: 'newest', p_offset: 0, p_limit: 25 }));
   });
   it('requires explicit confirmation and cancels without granting', async () => {
     mount(<AdminUsers initialFilter="all" />);
@@ -86,7 +86,7 @@ describe('owner administration', () => {
     fireEvent.click(screen.getByRole('button', { name: 'დიახ, მიანიჭე უვადოდ' }));
     await screen.findByText('უვადო სრული წვდომა მინიჭებულია.');
     expect(rpc).toHaveBeenCalledWith('admin_grant_lifetime', { p_user: 'customer-id' });
-    expect(rpc.mock.calls.filter(([name]) => name === 'admin_users').length).toBeGreaterThan(1);
+    expect(rpc.mock.calls.filter(([name]) => name === 'admin_users_filtered').length).toBeGreaterThan(1);
   });
   it('does not show success when the server rejects the grant', async () => {
     const base = rpc.getMockImplementation()!;
@@ -97,5 +97,20 @@ describe('owner administration', () => {
     fireEvent.click(screen.getByRole('button', { name: 'დიახ, მიანიჭე უვადოდ' }));
     await screen.findByRole('alert');
     expect(screen.queryByText('უვადო სრული წვდომა მინიჭებულია.')).not.toBeInTheDocument();
+  });
+  it('shows registration in Tbilisi time and combines then clears directory filters', async () => {
+    mount(<AdminUsers initialFilter="all" />);
+    expect(await screen.findByText('01.12.2026 · 14:00')).toHaveAttribute('datetime', user.created_at);
+    fireEvent.change(screen.getByLabelText('რეგისტრაცია — დან'), { target: { value: '2026-12-01' } });
+    fireEvent.change(screen.getByLabelText('რეგისტრაცია — მდე'), { target: { value: '2026-12-21' } });
+    fireEvent.change(screen.getByLabelText('პაკეტი'), { target: { value: 'expiring' } });
+    fireEvent.change(screen.getByLabelText('დალაგება'), { target: { value: 'oldest' } });
+    await waitFor(() => expect(rpc).toHaveBeenLastCalledWith('admin_users_filtered', {
+      p_search: '', p_filter: 'expiring', p_from: '2026-12-01', p_to: '2026-12-21', p_sort: 'oldest', p_offset: 0, p_limit: 25,
+    }));
+    fireEvent.click(screen.getByRole('button', { name: 'ფილტრების გასუფთავება' }));
+    await waitFor(() => expect(rpc).toHaveBeenLastCalledWith('admin_users_filtered', {
+      p_search: '', p_filter: 'all', p_from: null, p_to: null, p_sort: 'newest', p_offset: 0, p_limit: 25,
+    }));
   });
 });
