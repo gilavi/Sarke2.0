@@ -29,3 +29,11 @@
 @media(max-width:1200px){.console-shell{grid-template-columns:190px minmax(0,1fr)}.admin-page{padding:24px}.admin-stats{gap:12px}.support-console .admin-stat{padding:20px}.admin-summary-grid{gap:14px}.console-workspace{grid-template-columns:280px minmax(0,1fr)}}
 @media(max-width:900px){.admin-stats{grid-template-columns:1fr}.support-console .admin-stat{gap:10px}.admin-stat strong{font-size:36px}.admin-summary-grid{grid-template-columns:1fr}.admin-toolbar{align-items:stretch;flex-direction:column}.admin-search{max-width:none}.admin-filter select{flex:1}}
 @media(max-width:760px){.console-shell{height:calc(100dvh - 64px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.console-navigation{flex-direction:row;gap:5px;padding:8px;overflow-x:auto}.console-nav-label,.console-nav-security{display:none}.support-console .console-navigation button{padding:12px 9px;font-size:11px;gap:6px;white-space:nowrap}.console-workspace{grid-template-columns:minmax(0,1fr);height:100%}.admin-page{padding:20px 16px}.admin-page-heading{gap:12px;align-items:flex-start;flex-wrap:wrap}.admin-page-heading h1{font-size:25px}.admin-page-heading>button{font-size:12px}.admin-detail{padding:22px}.admin-detail-list>div{gap:12px}.admin-detail-list dd{max-width:62%}}
+.admin-account-actions { margin-top:24px; padding-top:20px; border-top:1px solid #deded5; }
+.admin-account-actions h3 { margin:0 0 14px; }
+.admin-account-buttons { display:flex; flex-wrap:wrap; gap:10px; }
+.admin-account-buttons button { display:flex; align-items:center; gap:8px; }
+.admin-edit-fields { display:grid; gap:14px; border:0; padding:0; margin:0; min-width:0; }
+.admin-edit-fields label { display:grid; gap:6px; font-weight:600; }
+.admin-edit-fields input { width:100%; min-width:0; padding:12px; border:1px solid #aaa; border-radius:10px; background:white; color:#17181a; font:inherit; }
+.admin-account-actions p { overflow-wrap:anywhere; }

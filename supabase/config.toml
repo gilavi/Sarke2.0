@@ -439,3 +439,6 @@ verify_jwt = false
 
 [functions.activation-callback]
 verify_jwt = false
+[functions.admin-account]
+# JWT, live session, owner role and AAL2 are verified by the caller-scoped RPC.
+verify_jwt = false

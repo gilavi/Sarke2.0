@@ -5,8 +5,8 @@ import { ConsoleShell } from '@/features/support/ConsoleShell';
 import { AdminUsers } from '@/features/support/AdminPanel';
 import type { AdminUser } from '@/features/support/adminApi';
 
-const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
-vi.mock('@/features/support/consoleClient', () => ({ consoleClient: { rpc } }));
+const { rpc, invoke } = vi.hoisted(() => ({ rpc: vi.fn(), invoke: vi.fn() }));
+vi.mock('@/features/support/consoleClient', () => ({ consoleClient: { rpc, functions: { invoke } } }));
 vi.mock('@/features/support/ConsoleInbox', () => ({ ConsoleInbox: () => <div>Support inbox fixture</div> }));
 const user: AdminUser = { id: 'customer-id', email: 'customer@example.invalid', first_name: 'სატესტო', last_name: 'მომხმარებელი',
   created_at: '2026-12-01T10:00:00Z', subscription_status: 'free', expires_at: null, lifetime: false, access_active: false,
@@ -16,7 +16,7 @@ function mount(element: React.ReactNode) {
   return render(<QueryClientProvider client={client}>{element}</QueryClientProvider>);
 }
 beforeEach(() => {
-  cleanup(); rpc.mockReset();
+  cleanup(); rpc.mockReset(); invoke.mockReset(); invoke.mockResolvedValue({ data: { ok: true }, error: null });
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
   HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
   rpc.mockImplementation(async (name: string) => name === 'admin_users'
@@ -24,6 +24,42 @@ beforeEach(() => {
     : { data: { total: 5, active: 2, inactive: 3, lifetime: 1, monthly_active: 1, registered_30_days: 5, unread_chats: 0, as_of: '2026-12-21T10:00:00Z' }, error: null });
 });
 describe('owner administration', () => {
+  it('requires review before changing email and uses the saved address for recovery', async () => {
+    mount(<AdminUsers initialFilter="all" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'დეტალები: customer@example.invalid' }));
+    fireEvent.click(screen.getByRole('button', { name: 'მონაცემების შეცვლა' }));
+    fireEvent.change(screen.getByLabelText('სახელი'), { target: { value: 'ახალი' } });
+    fireEvent.change(screen.getByLabelText('ელფოსტა'), { target: { value: 'NEW@example.invalid' } });
+    fireEvent.click(screen.getByRole('button', { name: 'ცვლილების გადახედვა' }));
+    expect(invoke).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toHaveTextContent('ძველი მისამართი: customer@example.invalid');
+    fireEvent.click(screen.getByRole('button', { name: 'დიახ, შეინახე' }));
+    await screen.findByText(/მონაცემები შენახულია/);
+    expect(invoke).toHaveBeenCalledWith('admin-account', { body: { userId: user.id, expectedEmail: user.email, action: 'profile', firstName: 'ახალი', lastName: user.last_name, email: 'new@example.invalid' } });
+    fireEvent.click(screen.getByRole('button', { name: 'პაროლის აღდგენა' }));
+    fireEvent.click(screen.getByRole('button', { name: 'აღდგენის წერილის გაგზავნა' }));
+    await screen.findByText(/აღდგენის წერილის გაგზავნა მოთხოვნილია/);
+    expect(invoke).toHaveBeenLastCalledWith('admin-account', { body: { userId: user.id, expectedEmail: 'new@example.invalid', action: 'recovery' } });
+  });
+  it('cancels recovery without sending and shows provider failures truthfully', async () => {
+    mount(<AdminUsers initialFilter="all" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'დეტალები: customer@example.invalid' }));
+    fireEvent.click(screen.getByRole('button', { name: 'პაროლის აღდგენა' }));
+    fireEvent.click(screen.getByRole('button', { name: 'გაუქმება' }));
+    expect(invoke).not.toHaveBeenCalled();
+    invoke.mockResolvedValue({ data: null, error: { context: { json: async () => ({ code: 'delivery_failed' }) } } });
+    fireEvent.click(screen.getByRole('button', { name: 'პაროლის აღდგენა' }));
+    fireEvent.click(screen.getByRole('button', { name: 'აღდგენის წერილის გაგზავნა' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('გაგზავნა ვერ მოხერხდა');
+    expect(screen.queryByText(/აღდგენის წერილის გაგზავნა მოთხოვნილია/)).not.toBeInTheDocument();
+  });
+  it('does not expose edit or recovery controls for the principal owner', async () => {
+    rpc.mockResolvedValue({ data: { items: [{ ...user, is_owner: true, lifetime: true }], total: 1 }, error: null });
+    mount(<AdminUsers initialFilter="all" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'დეტალები: customer@example.invalid' }));
+    expect(screen.queryByRole('button', { name: 'მონაცემების შეცვლა' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'პაროლის აღდგენა' })).not.toBeInTheDocument();
+  });
   it('does not mount administrative data or controls for an operator', () => {
     mount(<ConsoleShell userId="operator" role="operator" />);
     expect(screen.getByText('Support inbox fixture')).toBeInTheDocument();

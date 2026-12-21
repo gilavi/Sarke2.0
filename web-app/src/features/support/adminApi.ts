@@ -10,6 +10,17 @@ export type AdminUser = {
 export type Overview = { total: number; active: number; inactive: number; lifetime: number;
   monthly_active: number; registered_30_days: number; unread_chats: number; as_of: string };
 export type UserPage = { items: AdminUser[]; total: number; as_of: string };
+export type ProfileEdit = { firstName: string; lastName: string; email: string };
+
+async function accountAction(body: Record<string, unknown>): Promise<void> {
+  const { data, error } = await consoleClient.functions.invoke('admin-account', { body });
+  if (error) {
+    let code = 'action_failed';
+    try { code = (await error.context?.json())?.code || code; } catch { /* network error */ }
+    throw new Error(code);
+  }
+  if (data?.ok !== true) throw new Error(data?.code || 'action_failed');
+}
 
 async function call<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await consoleClient.rpc(name, args);
@@ -22,6 +33,8 @@ export const adminApi = {
     p_search: search.trim(), p_filter: filter, p_offset: page * 25, p_limit: 25,
   }),
   grant: (id: string) => call<{ user_id: string; lifetime: boolean; already_granted: boolean }>('admin_grant_lifetime', { p_user: id }),
+  edit: (user: AdminUser, fields: ProfileEdit) => accountAction({ userId: user.id, expectedEmail: user.email, action: 'profile', ...fields }),
+  recover: (user: AdminUser) => accountAction({ userId: user.id, expectedEmail: user.email, action: 'recovery' }),
 };
 export function userName(user: AdminUser) {
   return [user.first_name, user.last_name].filter(Boolean).join(' ').trim() || 'სახელი მითითებული არ არის';

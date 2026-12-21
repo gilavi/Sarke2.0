@@ -21,7 +21,10 @@ Chat does not require a paid package. Account erasure includes both parties' fil
 Admin RPCs additionally require console_is_owner(); operators cannot call them.
 Never expose the private admin_directory_rows projection to authenticated callers.
 Grants only set subscription_lifetime; they do not grant staff roles or create payments.
-No password editing, role editing or package-revocation UI is exposed.
+UserAccountActions edits names/email through admin-account, after confirmation.
+Password recovery sends to the database's current email; never expose passwords or reset links.
+Owner accounts cannot be edited or sent recovery mail through these controls.
+No direct password editing, role editing or package-revocation UI is exposed.
 
 ## Canonical helpers
 Supabase Auth MFA, React Query, supportApi, existing web notifications (sonner).

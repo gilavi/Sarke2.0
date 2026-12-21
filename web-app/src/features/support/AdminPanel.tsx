@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, CheckCircle2, Gift, RefreshCw, Search, Users, X } from 'lucide-react';
 import { adminApi, formatDate, planName, userName, type AdminUser, type UserFilter } from './adminApi';
+import { UserAccountActions } from './UserAccountActions';
 
 function LoadError({ retry }: { retry: () => void }) {
   return <div className="admin-error" role="alert"><p>მონაცემები ვერ ჩაიტვირთა. გადაამოწმე კავშირი და ადმინისტრატორის წვდომა.</p><button onClick={retry}>ხელახლა ცდა</button></div>;
@@ -65,16 +66,18 @@ export function AdminUsers({ initialFilter }: { initialFilter: UserFilter }) {
   </section>;
 }
 
-function UserDetails({ user, onClose }: { user: AdminUser; onClose: () => void }) {
+function UserDetails({ user: initialUser, onClose }: { user: AdminUser; onClose: () => void }) {
+  const [user, setUser] = useState(initialUser);
+  const [accountBusy, setAccountBusy] = useState(false);
   const ref = useRef<HTMLDialogElement>(null); const qc = useQueryClient();
   const [confirm, setConfirm] = useState(false); const [granted, setGranted] = useState(false);
   useEffect(() => { const dialog = ref.current; dialog?.showModal(); return () => dialog?.close(); }, []);
   const grant = useMutation({ mutationFn: () => adminApi.grant(user.id), retry: false,
     onSuccess: async () => { setGranted(true); setConfirm(false); await qc.invalidateQueries({ queryKey: ['admin'] }); } });
   const lifetime = user.lifetime || granted;
-  return <dialog ref={ref} className="admin-detail" aria-labelledby="admin-user-title" onCancel={e => { e.preventDefault(); if (!grant.isPending) onClose(); }}>
+  return <dialog ref={ref} className="admin-detail" aria-labelledby="admin-user-title" onCancel={e => { e.preventDefault(); if (!grant.isPending && !accountBusy) onClose(); }}>
     <div className="admin-detail-heading"><div><p className="console-eyebrow">მომხმარებლის ანგარიში</p><h2 id="admin-user-title">{userName(user)}</h2></div>
-      <button aria-label="ფანჯრის დახურვა" disabled={grant.isPending} onClick={onClose}><X size={20} /></button></div>
+      <button aria-label="ფანჯრის დახურვა" disabled={grant.isPending || accountBusy} onClick={onClose}><X size={20} /></button></div>
     <p className="admin-detail-email">{user.email || 'ელფოსტა არ არის'}</p>
     <dl className="admin-detail-list"><div><dt>რეგისტრაცია</dt><dd>{formatDate(user.created_at, true)}</dd></div>
       <div><dt>პაკეტი</dt><dd>{lifetime ? 'უვადო სრული წვდომა' : planName(user)}</dd></div>
@@ -88,8 +91,12 @@ function UserDetails({ user, onClose }: { user: AdminUser; onClose: () => void }
     {grant.isError && <p role="alert" className="console-error">მინიჭება ვერ დადასტურდა. გადაამოწმე კავშირი და წვდომა, შემდეგ სცადე ხელახლა. განმეორებით დადასტურება გადახდას არ შექმნის.</p>}
     {!lifetime && user.profile_exists && !user.is_owner && (confirm ? <section className="admin-confirm"><h3>მიანიჭო უვადო სრული წვდომა?</h3>
       <p><strong>{user.email || userName(user)}</strong> აპლიკაციას უფასოდ და უვადოდ გამოიყენებს. ეს არ არის ადმინისტრატორის უფლება. არსებული გადახდები უცვლელი დარჩება.</p>
-      <div><button disabled={grant.isPending} onClick={() => setConfirm(false)}>გაუქმება</button><button className="primary" disabled={grant.isPending} onClick={() => grant.mutate()}>{grant.isPending ? 'ინიჭება…' : 'დიახ, მიანიჭე უვადოდ'}</button></div>
-    </section> : <button className="primary admin-grant-button" onClick={() => { grant.reset(); setConfirm(true); }}><Gift size={18} /> უვადო წვდომის მინიჭება</button>)}
+      <div><button disabled={grant.isPending || accountBusy} onClick={() => setConfirm(false)}>გაუქმება</button><button className="primary" disabled={grant.isPending || accountBusy} onClick={() => grant.mutate()}>{grant.isPending ? 'ინიჭება…' : 'დიახ, მიანიჭე უვადოდ'}</button></div>
+    </section> : <button disabled={accountBusy} className="primary admin-grant-button" onClick={() => { grant.reset(); setConfirm(true); }}><Gift size={18} /> უვადო წვდომის მინიჭება</button>)}
     {lifetime && !granted && <p className="admin-note">ამ ანგარიშს უკვე აქვს მუდმივი სრული წვდომა. პაკეტის შეძენა არ სჭირდება.</p>}
+    <UserAccountActions user={user} disabled={grant.isPending} onBusy={setAccountBusy} onUpdated={fields => {
+      setUser(current => ({ ...current, first_name: fields.firstName, last_name: fields.lastName, email: fields.email }));
+      void qc.invalidateQueries({ queryKey: ['admin'] });
+    }} />
   </dialog>;
 }

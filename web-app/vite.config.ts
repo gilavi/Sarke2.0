@@ -129,6 +129,7 @@ export default defineConfig({
     sourcemap: false,
     reportCompressedSize: true,
     rollupOptions: {
+      input: { main: path.resolve(__dirname, 'index.html'), recovery: path.resolve(__dirname, 'recovery.html') },
       output: {
         manualChunks(id) {
           if (id.includes('three') || id.includes('@react-three')) return 'threejs';
