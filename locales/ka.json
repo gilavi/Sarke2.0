@@ -65,7 +65,7 @@
     },
     "actions": {
       "sharePdf": "PDF-ის გაზიარება",
-      "sharePdfLocked": "PDF-ის ლიმიტი ამოიწურა",
+      "sharePdfLocked": "საჭიროა პროფილის აქტივაცია",
       "backHome": "მთავარ გვერდზე დაბრუნება"
     },
     "a11y": {
@@ -716,7 +716,7 @@
     "certificatesButton": "სერტიფიკატები",
     "signaturesButton": "ხელმოწერები",
     "shareButton": "გაზიარება / PDF",
-    "shareButtonLocked": "PDF (ლიმიტი)",
+    "shareButtonLocked": "პროფილის აქტივაცია",
     "verdictSafeForUse": "უსაფრთხოა გამოსაყენებლად",
     "verdictNotSafeForUse": "არ არის უსაფრთხო",
     "bobcatTitle": "ბობკეტი",
@@ -1086,9 +1086,9 @@
     "unlimitedPdf": "შეუზღუდავი PDF გენერაცია",
     "cancelSub": "გამოწერის გაუქმება",
     "proExpired": "გამოწერა ამოიწურა",
-    "pdfUsage": "PDF გამოყენება",
-    "freePlan": "უფასო გეგმა",
-    "pdfUsed": "PDF: {{count}}/{{limit}} გამოყენებული"
+    "pdfUsage": "პაკეტის სტატუსი",
+    "freePlan": "პაკეტი არ არის აქტიური",
+    "pdfUsed": "საჭიროა პროფილის აქტივაცია"
   },
   "calendar": {
     "title": "კალენდარი",
@@ -1335,12 +1335,12 @@
   },
   "components": {
     "subscriptionNotice": {
-      "title": "უფასო ლიმიტი ამოიწურა",
-      "body": "გამოწერის შეძენა აპლიკაციიდან შეუძლებელია.",
-      "usage": "PDF: {{used}} / {{limit}}"
+      "title": "პროფილის აქტივაცია",
+      "body": "აპლიკაციით სარგებლობისთვის გთხოვთ გააქტიუროთ თქვენი პროფილი.",
+      "usage": "აქტიური პაკეტით მუშაობა შეუზღუდავია."
     },
     "pdfLockedBanner": {
-      "label": "PDF ლიმიტი ამოიწურა",
+      "label": "საჭიროა პროფილის აქტივაცია",
       "details": "დეტალები"
     },
     "statusBadgePass": "უსაფრთხოა",

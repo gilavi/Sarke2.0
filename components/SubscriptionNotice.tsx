@@ -1,30 +1,30 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useMemo } from 'react';
 import { Lock } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { A11yText as Text } from './primitives/A11yText';
 import { useTheme } from '../lib/theme';
-import { usePdfUsage } from '../lib/usePdfUsage';
+import { ActivationModal } from '../features/activation/ActivationModal';
+import { useActivation } from '../features/activation/ActivationProvider';
 
 interface Props {
   visible: boolean;
   onClose: () => void;
 }
 
-/**
- * Neutral notice shown when the free PDF limit is reached.
- *
- * Deliberately contains NO price, NO URL, NO purchase wording, and no button
- * other than dismiss - Apple guideline 3.1.1 forbids in-app purchase flows or
- * copy directing users where to buy digital subscriptions; Google Play has the
- * same rule. Subscriptions activate server-side (`subscription_status` on the
- * users row) and the app unlocks automatically via `usePdfUsage`.
- */
-export function SubscriptionNotice({ visible, onClose }: Props) {
+/** Package-required notice. Android uses the same activation checkout as Home. */
+export function SubscriptionNotice(props: Props) {
+  return Platform.OS === 'android' ? <AndroidNotice {...props} /> : <PackageNotice {...props} />;
+}
+function AndroidNotice({ visible, onClose }: Props) {
+  const { checkout } = useActivation();
+  return <ActivationModal visible={visible} failed={false} busy={false} onClose={onClose}
+    onActivate={() => { onClose(); void checkout(); }} />;
+}
+function PackageNotice({ visible, onClose }: Props) {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const s = useMemo(() => makeStyles(theme), [theme]);
-  const usage = usePdfUsage().data;
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -37,14 +37,6 @@ export function SubscriptionNotice({ visible, onClose }: Props) {
           <Text style={s.title}>{t('components.subscriptionNotice.title')}</Text>
           <Text style={s.body}>{t('components.subscriptionNotice.body')}</Text>
 
-          {usage ? (
-            <Text style={s.usage}>
-              {t('components.subscriptionNotice.usage', {
-                used: usage.count,
-                limit: usage.limit,
-              })}
-            </Text>
-          ) : null}
 
           <Pressable
             style={({ pressed }) => [s.btn, pressed && s.pressed]}

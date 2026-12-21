@@ -58,9 +58,9 @@ export interface AppUser {
   tc_accepted_version: string | null;
   tc_accepted_at: string | null;
   saved_signature_url: string | null;
-  /** Number of PDFs generated. Defaults to 0. Added in migration 0028. */
+  /** Statistical PDF count only; it never limits an active paid package. */
   pdf_count?: number;
-  /** Free-tier users are blocked after pdf_count reaches 3. Added in migration 0028. */
+  /** Paid access requires active status and a future expiry. Legacy 'free' means inactive, not a plan. */
   subscription_status?: 'free' | 'active' | 'expired';
   subscription_expires_at?: string | null;
   /** BOG recurring-payment card token for renewals. Added in migration 0028. */

@@ -1,11 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { useSession } from './session';
-import { PDF_FREE_LIMIT } from './pdfGate';
 
 export interface PdfUsage {
   count: number;
-  limit: number;
+  limit: null;
   isLocked: boolean;
   status: 'free' | 'active' | 'expired';
   expiresAt: string | null;
@@ -28,13 +27,13 @@ export function usePdfUsage() {
       let status = ((data.subscription_status as string) ?? 'free') as PdfUsage['status'];
       const expiresAt = data.subscription_expires_at ? new Date(data.subscription_expires_at as string) : null;
       // Mirror the SQL auto-expiry logic so the UI reflects lapsed subscriptions immediately
-      if (status === 'active' && expiresAt && expiresAt < new Date()) {
+      if (status === 'active' && !(expiresAt && expiresAt.getTime() > Date.now())) {
         status = 'expired';
       }
       return {
         count,
-        limit: PDF_FREE_LIMIT,
-        isLocked: count >= PDF_FREE_LIMIT && status !== 'active',
+        limit: null,
+        isLocked: status !== 'active',
         status,
         expiresAt: (data.subscription_expires_at as string | null) ?? null,
       };

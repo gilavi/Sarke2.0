@@ -1,5 +1,7 @@
 # Payments — Hubble Pro subscriptions
 
+> 2026-12-21: paid-only packages; no PDF quantity cap. Inactive/expired packages require activation. See PAID_PACKAGE_ONLY.md.
+
 Single source of truth for the BOG payment / subscription flow shared by the mobile app and the `web-app/` dashboard.
 
 ## Pricing

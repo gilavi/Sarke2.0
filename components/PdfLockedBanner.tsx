@@ -8,11 +8,7 @@ interface Props {
   onDetails: () => void;
 }
 
-/**
- * Inline amber banner shown at the top of screens when the user's PDF limit
- * is exhausted. Tapping the details button opens the SubscriptionNotice.
- * Deliberately contains no purchase wording (Apple guideline 3.1.1).
- */
+/** Inline notice that a paid package must be activated or renewed. */
 export function PdfLockedBanner({ onDetails }: Props) {
   const { theme } = useTheme();
   const { t } = useTranslation();

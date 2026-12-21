@@ -1,5 +1,7 @@
 # What's New — Hubble Changelog
 
+> 2026-12-21: paid-only packages; no PDF quantity cap. Inactive/expired packages require activation. See PAID_PACKAGE_ONLY.md.
+
 > 2026-12-17: profile activation is live on web and Android production (runtime
 > 1.2.2, update 01a28591-aad6-73f7-96f7-36d37fa2f2bb). See PROFILE_ACTIVATION.md
 > for verification evidence, source commits and rollback. No real charge made.

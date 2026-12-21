@@ -65,7 +65,7 @@
     },
     "actions": {
       "sharePdf": "Share PDF",
-      "sharePdfLocked": "PDF limit reached",
+      "sharePdfLocked": "Profile activation required",
       "backHome": "Back to home"
     },
     "a11y": {
@@ -824,7 +824,7 @@
     "photosOptional": "Photos (optional)",
     "registrationNumberLabel": "License plate",
     "shareButton": "Share / PDF",
-    "shareButtonLocked": "PDF (limit)",
+    "shareButtonLocked": "Profile activation",
     "signaturesButton": "Signatures",
     "snAnchorPointCountLabel": "Number of net-post anchor/bolt points",
     "snCargoNameCol": "Load description",
@@ -1086,9 +1086,9 @@
     "unlimitedPdf": "Unlimited PDF generation",
     "cancelSub": "Cancel subscription",
     "proExpired": "Subscription expired",
-    "pdfUsage": "PDF usage",
-    "freePlan": "Free plan",
-    "pdfUsed": "PDF: {{count}}/{{limit}} used"
+    "pdfUsage": "Package status",
+    "freePlan": "Package is not active",
+    "pdfUsed": "Profile activation required"
   },
   "calendar": {
     "title": "Calendar",
@@ -1335,12 +1335,12 @@
   },
   "components": {
     "subscriptionNotice": {
-      "title": "Free limit reached",
-      "body": "Subscriptions can't be purchased in the app.",
-      "usage": "PDF: {{used}} / {{limit}}"
+      "title": "Profile activation",
+      "body": "Please activate your profile to use the application.",
+      "usage": "An active package includes unlimited use."
     },
     "pdfLockedBanner": {
-      "label": "PDF limit reached",
+      "label": "Profile activation required",
       "details": "Details"
     },
     "statusBadgePass": "Safe",

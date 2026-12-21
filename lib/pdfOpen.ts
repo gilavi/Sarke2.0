@@ -18,8 +18,8 @@ export type { PdfSecurityOptions } from './pdfSecurity';
  * iOS/Android: calls expo-print to convert HTML to a local PDF file, then
  *              opens the native share sheet via expo-sharing.
  *
- * If `userId` is provided the free-tier gate is enforced server-side before
- * the PDF is rendered. Throws `PdfLimitReachedError` if the cap is exceeded.
+ * If `userId` is provided the paid entitlement is verified server-side before
+ * the PDF is rendered. Throws `PdfLimitReachedError` when activation is required.
  *
  * Returns the local file URI on native so the caller can upload it;
  * returns null on web (no local file exists).

@@ -262,6 +262,7 @@ Outbound email uses **Resend** via custom SMTP (configured in the Supabase dashb
 | `0027_general_equipment_inspection.sql` | `general_equipment_inspections` table (JSONB `equipment`, `summary_photos`) + template (UUID `66666666-…`) |
 | `0028_pdf_usage_tracking.sql` | Adds `pdf_count`, `subscription_status`, `subscription_expires_at`, `bog_card_token` to `users`; `increment_pdf_count` RPC enforces the free-tier cap |
 | `0029_subscription_unlimited.sql` | Auto-expires lapsed subscriptions; grants unlimited PDFs to active subscribers |
+| `20261221120000_paid_package_only.sql` | Replaces PDF quotas with paid entitlement checks and updates CMS activation messages; payment records and expiry dates remain intact. |
 | `0030_excavator_registration_number.sql` | Adds registration number to excavator inspections |
 | `0031_subscription_cancel_and_history.sql` | `users.subscription_cancelled_at`, `cancel_subscription` RPC, `payment_records` table |
 | `0032_inspections_add_signature.sql` | Inspector signature column on generic inspections |
@@ -310,7 +311,7 @@ Outbound email uses **Resend** via custom SMTP (configured in the Supabase dashb
 | `20260701120000_risk_assessments.sql` | `risk_assessments` table — per-project **რისკების შეფასება** register; one row per document, `doc_type` ∈ {`risk_assessment`, `ppe_determination`}; `header`/`entries`/`signatories` JSONB; owner-RLS. Backs `features/risk-assessment/` + `lib/riskAssessmentService.ts`. **Apply manually** before the feature works. |
 | `20260708120000_lean_list_feeds.sql` | Network-lean list feeds: `briefings_list_lean` + `orders_list_lean` views (`security_invoker`, so table RLS applies) serve the list/recent queries with signature payloads stripped — briefing `participants[].signature` / `inspector_signature` nulled, order `form_data` minus its base64 signature keys — and `get_certificate_counts(uuid[])` RPC replaces the fetch-every-cert-row client-side count. Detail/PDF paths (`getById`) keep reading the base tables; clients fall back to the legacy queries until this is applied (`lib/briefingsApi.ts`, `lib/ordersApi.ts`, `lib/services/real/qualifications.ts`). **Apply manually**. |
 
-> Free-tier PDF limit: `increment_pdf_count` allows 30 free PDFs (intentional soft-launch setting). BOG payment is now live with production keys — tighten this limit when ready to enforce it. See [docs/payments.md](docs/payments.md).
+> Paid package required: `increment_pdf_count` checks active status and a future expiry. PDF generation has no quantity quota. Historical counters are statistics only. See [paid-only release](docs/PAID_PACKAGE_ONLY.md).
 
 ### Storage buckets
 
