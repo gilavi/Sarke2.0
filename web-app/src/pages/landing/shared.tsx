@@ -7,6 +7,7 @@ import { HubbleLogo } from '@/components/HubbleLogo';
 // Kept as an absolute-ish external link (NOT a "#anchor", which HashRouter would
 // hijack into a route change). TODO: replace with the real App Store URL.
 export const APP_STORE_URL = '#';
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=ge.sarke2.app&pcampaignid=web_share';
 
 // ─── Brand mark ───────────────────────────────────────────────────────────────
 // Re-exported so landing keeps its `./shared` import while the logo has a single
@@ -182,20 +183,20 @@ export function AppStoreBadge({ href = '#', light = false, small = false, classN
 
 export function PlayStoreBadge({ light = false, className }: { light?: boolean; className?: string }) {
   return (
-    <div className={cn(
-      'inline-flex items-center gap-3 rounded-2xl px-5 py-3 opacity-50 cursor-not-allowed',
-      light ? 'bg-white' : 'bg-neutral-800',
+    <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Hubble-ის ჩამოტვირთვა Google Play-დან" className={cn(
+      'inline-flex items-center gap-3 rounded-2xl px-5 py-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4',
+      light ? 'bg-white hover:bg-neutral-100' : 'bg-black hover:bg-neutral-800',
       className,
     )}>
-      <svg viewBox="0 0 24 24" className={cn('w-6 h-6', light ? 'fill-neutral-700' : 'fill-white')}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" className={cn('w-6 h-6', light ? 'fill-neutral-700' : 'fill-white')}>
         <path d="M3 20.5v-17c0-.83.94-1.3 1.6-.8l14 8.5c.6.36.6 1.24 0 1.6l-14 8.5c-.66.5-1.6.03-1.6-.8z" />
       </svg>
       <div className="text-left">
         <div className={cn('text-[10px] leading-none', light ? 'text-neutral-500' : 'text-white/70')}>Get it on</div>
         <div className={cn('text-base font-semibold leading-tight', light ? 'text-neutral-900' : 'text-white')}>
-          Google Play <span className="text-xs font-normal opacity-60"> მალე</span>
+          Google Play
         </div>
       </div>
-    </div>
+    </a>
   );
 }

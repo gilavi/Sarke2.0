@@ -61,7 +61,7 @@ and positions them absolutely inside a `relative overflow-hidden` section.
 - `marketing-data.ts` → all Georgian copy + `FAQItem` type. Edit content here, not in components.
 - `shared.tsx` → `HubbleLogo` (brand mark), `fadeUp`, `stagger`, `Kicker` (mono eyebrow + bar),
   `SectionHeading` (mask-wipe reveal `<h2>`), `AppStoreBadge`, `PlayStoreBadge`, `PhoneMockup`,
-  `appleIcon`, `APP_STORE_URL`. Use `Kicker` + `SectionHeading` for new section headers so the
+  `appleIcon`, `APP_STORE_URL`, `PLAY_STORE_URL`. Use `Kicker` + `SectionHeading` for new section headers so the
   editorial rhythm stays consistent.
 - Hero: `components/marketing/HeroSection.tsx` owns the copy + rotation timer; the rotating device
   (orbital ring, cross-fading "living" screens, floating chips) is `HeroPhone.tsx`, with the four
@@ -78,6 +78,7 @@ except `legislation`/`home-cta` reading the static `REGULATIONS` array (titles/u
 - **HashRouter + `#anchor` hrefs:** a plain `<a href="#features">` is hijacked into a route
   change (`/features` → NotFound). Use route `<Link>`/`scrollIntoView` buttons. Store badges
   use `APP_STORE_URL` (currently `#` placeholder → home; TODO real store URL).
+  Android uses the live `PLAY_STORE_URL` listing for `ge.sarke2.app` in a new tab.
 - `/legislation` is the **public** regulations page — do not confuse with the **protected**
   `/regulations` dashboard route.
 - Team/social/blog content are placeholders marked `// TODO: real` in `marketing-data.ts`.
