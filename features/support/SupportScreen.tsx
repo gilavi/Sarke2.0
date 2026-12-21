@@ -43,7 +43,7 @@ function SupportContent() {
         {query.hasNextPage && <Button title="ძველი შეტყობინებები" variant="ghost" disabled={query.isFetchingNextPage} onPress={() => { stickBottom.current = false; void query.fetchNextPage(); }} />}
         {loadState === 'skeleton' && <ActivityIndicator color={theme.colors.accent} style={{ padding: 40 }} />}
         {loadState === 'offline' && <OfflineEmptyState compact />}
-        {(query.isError || threadQuery.isError) && <View><Text>ჩატი ვერ ჩაიტვირთა. გადაამოწმე ინტერნეტი.</Text><Button title="ხელახლა ცდა" variant="ghost" onPress={() => { void threadQuery.refetch(); void query.refetch(); }} /></View>}
+        {(query.isError || threadQuery.isError) && <View><Text>ჩატი ვერ ჩაიტვირთა. გადაამოწმე ინტერნეტი.</Text><Button title="ხელახლა ცდა" variant="ghost" onPress={() => { void threadQuery.refetch(); if (thread) void query.refetch(); }} /></View>}
         {loadState === 'empty' && !query.isError && !threadQuery.isError && <View style={{ padding: 26, gap: 14, marginTop: 40, alignItems: 'center' }}>
           <MessageCircle size={52} color={theme.colors.accent} /><Text style={{ fontSize: 22, fontWeight: '800' }}>რით შეგვიძლია დაგეხმაროთ?</Text>
           <Text style={{ color: theme.colors.inkSoft, textAlign: 'center' }}>მოგვწერე შეკითხვა ან გამოგვიგზავნე ფაილი. მიმოწერა აქ შეინახება.</Text></View>}

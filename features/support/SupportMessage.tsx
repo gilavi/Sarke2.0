@@ -14,7 +14,7 @@ export function SupportMessage({ message: m, readSeq }: { message: Message; read
     try { await Linking.openURL(await customerSupport.download(m.support_files)); }
     catch { toast.error('ფაილი ვერ გაიხსნა. სცადე თავიდან.'); }
   }
-  return <View style={{ alignSelf: own ? 'flex-end' : 'flex-start', maxWidth: '88%', borderRadius: 20,
+  return <View style={{ alignSelf: own ? 'flex-end' : 'flex-start', maxWidth: '88%', width: m.support_files ? '88%' : undefined, borderRadius: 20,
     borderBottomRightRadius: own ? 5 : 20, borderBottomLeftRadius: own ? 20 : 5,
     padding: 14, gap: 8, borderWidth: 1, borderColor: own ? (isDark ? '#454b24' : '#dfe697') : theme.colors.border,
     backgroundColor: own ? (isDark ? '#30371c' : '#eef3ae') : theme.colors.surface }}>
