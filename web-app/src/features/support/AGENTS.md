@@ -11,6 +11,9 @@ ConsoleGate owns isolated sessionStorage auth, TOTP enrollment/challenge and rol
 ConsoleInbox owns the inbox; Conversation owns messages and attachments.
 ConsoleShell owns navigation. AdminPanel/adminApi provide owner-only overview,
 paginated customer search, package details and confirmed permanent access grants.
+The Users table shows Auth registration time beneath the name. admin_users_filtered
+applies registration-day bounds in Asia/Tbilisi, package filters and stable sorting
+before pagination. Keep admin_users for existing callers and staff lookup.
 FinancePanel displays actual verified purchase amounts, refunds and inclusive Tbilisi date filters.
 AdministrationPanel manages existing users' admin/operator roles with explicit confirmation.
 

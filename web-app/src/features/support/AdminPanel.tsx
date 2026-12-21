@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, CheckCircle2, Gift, RefreshCw, Search, Users, X } from 'lucide-react';
-import { adminApi, formatDate, planName, userName, type AdminUser, type UserFilter } from './adminApi';
+import { adminApi, formatDate, registrationDate, planName, userName, type AdminUser, type UserFilter, type UserSort } from './adminApi';
 import { UserAccountActions } from './UserAccountActions';
 
 function LoadError({ retry }: { retry: () => void }) {
@@ -38,24 +38,34 @@ export function AdminOverview({ onUsers, onSupport }: { onUsers: (filter: UserFi
 export function AdminUsers({ initialFilter }: { initialFilter: UserFilter }) {
   const [search, setSearch] = useState(''); const [debounced, setDebounced] = useState('');
   const [filter, setFilter] = useState<UserFilter>(initialFilter); const [page, setPage] = useState(0);
+  const [from, setFrom] = useState(''); const [to, setTo] = useState(''); const [sort, setSort] = useState<UserSort>('newest');
   const [selected, setSelected] = useState<AdminUser | null>(null);
+  const invalidDates = Boolean(from && to && from > to);
   useEffect(() => { setFilter(initialFilter); setPage(0); }, [initialFilter]);
   useEffect(() => { const t = setTimeout(() => setDebounced(search.trim()), 250); return () => clearTimeout(t); }, [search]);
-  const query = useQuery({ queryKey: ['admin', 'users', debounced, filter, page], queryFn: () => adminApi.users(debounced, filter, page),
-    enabled: search.trim() === debounced, refetchInterval: 30_000, retry: 1 });
+  const query = useQuery({ queryKey: ['admin', 'users', debounced, filter, from, to, sort, page], queryFn: () => adminApi.filteredUsers(debounced, filter, from, to, sort, page),
+    enabled: !invalidDates && search.trim() === debounced, refetchInterval: 30_000, retry: 1 });
   const waiting = search.trim() !== debounced || query.isPending;
-  const data = waiting || query.isError ? undefined : query.data;
+  const data = invalidDates || waiting || query.isError ? undefined : query.data;
+  function clearFilters() { setSearch(''); setDebounced(''); setFilter('all'); setFrom(''); setTo(''); setSort('newest'); setPage(0); }
   return <section className="admin-page">
     <div className="admin-page-heading"><div><p className="console-eyebrow">ანგარიშები და პაკეტები</p><h1>მომხმარებლები</h1><p>მოძებნე ანგარიში და ნახე მისი წვდომა</p></div>
-      <button disabled={query.isFetching || waiting} onClick={() => void query.refetch()} aria-label="მომხმარებლების განახლება"><RefreshCw size={18} /> განახლება</button></div>
+      <button disabled={query.isFetching || waiting || invalidDates} onClick={() => void query.refetch()} aria-label="მომხმარებლების განახლება"><RefreshCw size={18} /> განახლება</button></div>
     <div className="admin-toolbar"><label className="admin-search"><Search size={19} /><input aria-label="ანგარიშის ძებნა" placeholder="სახელი, გვარი ან ელფოსტა" maxLength={120} value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} /></label>
-      <label className="admin-filter">პაკეტი<select value={filter} onChange={e => { setFilter(e.target.value as UserFilter); setPage(0); }}>
-        <option value="all">ყველა</option><option value="active">აქტიური</option><option value="inactive">არააქტიური</option><option value="lifetime">უვადო წვდომა</option>
+      <label className="admin-filter">პაკეტი<select aria-label="პაკეტი" value={filter} onChange={e => { setFilter(e.target.value as UserFilter); setPage(0); }}>
+        <option value="all">ყველა</option><option value="active">აქტიური</option><option value="inactive">არააქტიური</option><option value="monthly">აქტიური თვიური</option><option value="lifetime">უვადო წვდომა</option><option value="expired">ვადაგასული</option><option value="expiring">ვადა გასდის 7 დღეში</option>
       </select></label></div>
-    {query.isError ? <LoadError retry={() => void query.refetch()} /> : waiting ? <p className="console-hint" role="status">მომხმარებლები იტვირთება…</p> : data && <>
+    <div className="admin-directory-filters">
+      <label>რეგისტრაცია — დან<input type="date" value={from} onChange={e => { setFrom(e.target.value); setPage(0); }} /></label>
+      <label>რეგისტრაცია — მდე<input type="date" value={to} onChange={e => { setTo(e.target.value); setPage(0); }} /></label>
+      <label className="admin-filter">დალაგება<select aria-label="დალაგება" value={sort} onChange={e => { setSort(e.target.value as UserSort); setPage(0); }}><option value="newest">ჯერ ახალი რეგისტრაციები</option><option value="oldest">ჯერ ძველი რეგისტრაციები</option><option value="name">სახელით — ა–ჰ</option><option value="expiry">პაკეტის ვადის მიხედვით</option></select></label>
+      <button onClick={clearFilters}>ფილტრების გასუფთავება</button>
+    </div>
+    <p className="admin-note">პერიოდი ფილტრავს რეგისტრაციის თარიღს და მოიცავს არჩეულ სრულ დღეებს, თბილისის დროით.</p>
+    {invalidDates ? <p className="console-error" role="alert">საწყისი თარიღი საბოლოო თარიღზე გვიანი არ უნდა იყოს.</p> : query.isError ? <LoadError retry={() => void query.refetch()} /> : waiting ? <p className="console-hint" role="status">მომხმარებლები იტვირთება…</p> : data && <>
       <div className="admin-results"><Users size={17} /> მოიძებნა {data.total} ანგარიში</div>
       {data.items.length === 0 ? <p className="admin-empty">ამ პირობებით მომხმარებელი ვერ მოიძებნა.</p> : <div className="admin-table-scroll"><table className="admin-users-table"><thead><tr><th>მომხმარებელი</th><th>პაკეტი</th><th>მოქმედების ვადა</th><th>სტატუსი</th><th>მოქმედება</th></tr></thead>
-        <tbody>{data.items.map(user => <tr key={user.id}><td><strong>{userName(user)}</strong><span>{user.email || 'ელფოსტა არ არის'}</span>{user.is_owner && <small>მთავარი ადმინისტრატორი</small>}</td>
+        <tbody>{data.items.map(user => <tr key={user.id}><td><strong>{userName(user)}</strong><span className="admin-registration">რეგისტრაცია: <time dateTime={user.created_at}>{registrationDate(user.created_at)}</time></span><span>{user.email || 'ელფოსტა არ არის'}</span>{user.is_owner && <small>მთავარი ადმინისტრატორი</small>}</td>
           <td>{planName(user)}</td><td>{user.lifetime ? 'უვადო' : formatDate(user.expires_at, true)}</td>
           <td><span className={`admin-badge ${user.access_active ? 'active' : ''}`}>{user.access_active ? 'აქტიური' : 'არააქტიური'}</span></td>
           <td><button onClick={() => setSelected(user)} aria-label={`დეტალები: ${user.email || userName(user)}`}>დეტალები <ArrowRight size={16} /></button></td></tr>)}</tbody></table></div>}
@@ -81,7 +91,7 @@ function UserDetails({ user: initialUser, onClose }: { user: AdminUser; onClose:
     <div className="admin-detail-heading"><div><p className="console-eyebrow">მომხმარებლის ანგარიში</p><h2 id="admin-user-title">{userName(user)}</h2></div>
       <button aria-label="ფანჯრის დახურვა" disabled={grant.isPending || accountBusy} onClick={onClose}><X size={20} /></button></div>
     <p className="admin-detail-email">{user.email || 'ელფოსტა არ არის'}</p>
-    <dl className="admin-detail-list"><div><dt>რეგისტრაცია</dt><dd>{formatDate(user.created_at, true)}</dd></div>
+    <dl className="admin-detail-list"><div><dt>რეგისტრაცია</dt><dd>{registrationDate(user.created_at)}</dd></div>
       <div><dt>პაკეტი</dt><dd>{lifetime ? 'უვადო სრული წვდომა' : planName(user)}</dd></div>
       <div><dt>სტატუსი</dt><dd>{lifetime || user.access_active ? 'აქტიური' : 'არააქტიური'}</dd></div>
       <div><dt>მოქმედების ვადა</dt><dd>{lifetime ? 'უვადო' : formatDate(user.expires_at, true)}</dd></div>
