@@ -798,3 +798,8 @@ export interface PaymentRecord {
   created_at: string;
 }
 
+
+/** Server-only temporary deletion state; erased with Auth, never a user archive. */
+export interface AccountDeletionState { user_id: string; requested_at: string; }
+/** Server-only manifest entry; object bytes must be removed via Storage API. */
+export interface AccountDeletionFile { user_id: string; bucket_id: string; object_name: string; }

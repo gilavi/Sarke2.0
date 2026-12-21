@@ -1,3 +1,7 @@
+## 2026-12-21: Complete account deletion
+
+Account deletion now removes managed files before database records, supports retry after failure, clears local account data and blocks old sessions from recreating records. Details and retention boundaries: [ACCOUNT_DELETION.md](ACCOUNT_DELETION.md).
+
 # What's New — Hubble Changelog
 
 > Android's 24.99 GEL label is mirrored in its pure policy module and tested against the server offer, preserving the Metro server-folder exclusion.

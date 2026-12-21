@@ -1,3 +1,7 @@
+## 2026-12-21: Account erasure
+
+See [ACCOUNT_DELETION.md](ACCOUNT_DELETION.md): Storage-first resumable deletion, atomic Auth/DB erasure, stale-session/write guards and device cleanup. No deleted-user archive; bank records, exported copies and provider backups/logs are outside immediate erasure.
+
 # AI Agent Briefing — Hubble
 
 > Android's price label lives in activation/policy.ts and is parity-tested against the server offer; Metro must not import supabase/ server files.

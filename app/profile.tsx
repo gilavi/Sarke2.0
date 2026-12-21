@@ -38,6 +38,7 @@ import { useTheme, type Theme } from '../lib/theme';
 import { friendlyError } from '../lib/errorMap';
 import { a11y } from '../lib/accessibility';
 import { updateProfile, deleteAccount } from '../lib/profileService';
+import { purgeDeletedAccountStorage } from '../lib/storage-purge';
 import { useSubmitGuard } from '../hooks/useSubmitGuard';
 import { useTranslation } from 'react-i18next';
 
@@ -94,6 +95,7 @@ export default function ProfileScreen() {
             setDeleting(true);
             try {
               await deleteAccount();
+              await purgeDeletedAccountStorage();
               await signOut();
               toast.success(t('profile.deleted'));
               router.replace('/(auth)/login');

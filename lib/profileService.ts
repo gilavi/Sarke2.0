@@ -25,8 +25,11 @@ export async function updateProfile(
 }
 
 export async function deleteAccount(): Promise<void> {
-  const { error } = await supabase.functions.invoke('delete-account');
-  if (!error) return;
+  const { data, error } = await supabase.functions.invoke('delete-account');
+  if (!error) {
+    if (data?.ok !== true) throw new Error('ანგარიშის წაშლა ჯერ არ დასრულებულა. სცადეთ თავიდან.');
+    return;
+  }
   // supabase-js wraps any non-2xx response in a FunctionsHttpError whose message
   // is the opaque "Edge Function returned a non-2xx status code". The real cause
   // lives in the response body (`{ error: "<reason>" }`, set by the function) on

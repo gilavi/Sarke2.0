@@ -9,7 +9,7 @@ import * as Crypto from 'expo-crypto';
 import { supabase, STORAGE_BUCKETS } from './supabase';
 import { isOnline } from './network';
 import { cacheUserProfile, readCachedUserProfile, readStoredSession } from './sessionBootstrap';
-import { purgeUserScopedStorage } from './storage-purge';
+import { purgeUserScopedStorage, resumeDeletedAccountCleanup } from './storage-purge';
 import { purgeSignedUrlMemo } from './imageOfflineCache';
 import { logError } from './logError';
 import { TERMS_VERSION } from './terms';
@@ -127,6 +127,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (useMockAuth) return;
+    const cleanupAtBoot = resumeDeletedAccountCleanup().catch(() => true);
     // Track the last authenticated user id so we can detect account switches
     // on a shared device and purge the previous user's draft/offline data
     // before the new user starts writing.
@@ -151,6 +152,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     const safeLoadUser = async (session: Session, opts?: { forceWarm?: boolean }) => {
+      if (await cleanupAtBoot) { setState({ status: 'signedOut' }); return; }
       const myEpoch = ++epoch;
       // Fast path: on the first commit for this user (cold boot) render
       // signed-in from the cached profile immediately — one AsyncStorage read
@@ -230,6 +232,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let getSessionSettled = false;
 
     const bootFromStoredSession = async () => {
+      if (await cleanupAtBoot) { setState({ status: 'signedOut' }); return; }
       if (getSessionSettled || cancelled || committedOffline) return;
       const stored = await readStoredSession();
       if (getSessionSettled || cancelled || committedOffline) return;

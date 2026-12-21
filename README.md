@@ -420,3 +420,6 @@ The full Home/icon/font/inspection-artwork update is published and phone-tested 
 Android production runtime 1.2.2, including the verified OSM map fixes. Earlier
 local-only status elsewhere in this document is historical. Current validation/publication/device
 results: docs/ANDROID_HOME_RELEASE_20261217.md. 126 focused tests and lint pass.
+
+### Account deletion schema (20261221190000)
+Private account_deletions and account_deletion_files tables retain only in-progress cleanup state and cascade away on completion. Service-role prepare/ack/finish RPCs erase managed files and the Auth/public record graph; risk_assessments.user_id cascades. See docs/ACCOUNT_DELETION.md for retry, access guards and retention boundaries.

@@ -106,6 +106,20 @@ async function writeChunked(key: string, value: string): Promise<void> {
   await SecureStore.deleteItemAsync(key + CHUNK_WIP_SUFFIX).catch(() => undefined);
 }
 
+/** Strict erasure for confirmed account deletion; unlike ordinary sign-out,
+ * failures propagate so local cleanup can be retried instead of claiming success. */
+export async function eraseSecureSession(key: string): Promise<void> {
+  const safe = sanitizeKey(key);
+  const count = Number(await SecureStore.getItemAsync(safe + CHUNK_COUNT_SUFFIX));
+  if (Number.isSafeInteger(count) && count > 0) {
+    for (let i = 0; i < count; i++) await SecureStore.deleteItemAsync(safe + CHUNK_SUFFIX(i));
+  }
+  await SecureStore.deleteItemAsync(safe);
+  await SecureStore.deleteItemAsync(safe + CHUNK_COUNT_SUFFIX);
+  await SecureStore.deleteItemAsync(safe + CHUNK_WIP_SUFFIX);
+  await AsyncStorage.removeItem(key);
+}
+
 export const secureSessionStorage = {
   async getItem(key: string): Promise<string | null> {
     const safe = sanitizeKey(key);

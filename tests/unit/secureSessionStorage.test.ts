@@ -35,7 +35,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 
-const { secureSessionStorage } = await import('../../lib/secureSessionStorage');
+const { secureSessionStorage, eraseSecureSession } = await import('../../lib/secureSessionStorage');
 
 const KEY = 'sb-test-auth-token';
 // Adapter chunks at 1800 chars; pick sizes that exercise both branches.
@@ -47,6 +47,21 @@ beforeEach(() => {
   for (const k of Object.keys(asyncStore)) delete asyncStore[k];
   secureGetThrows = false;
   secureSetThrows = false;
+});
+
+describe('strict account erasure', () => {
+  it('removes every token chunk, migration copy and interrupted-write marker', async () => {
+    await secureSessionStorage.setItem(KEY, LONG);
+    secureStore[`${KEY}__wip`] = '1';
+    asyncStore[KEY] = 'legacy session';
+    await eraseSecureSession(KEY);
+    expect(Object.keys(secureStore)).toEqual([]);
+    expect(Object.keys(asyncStore)).toEqual([]);
+  });
+  it('propagates secure-storage failures so cleanup is retried', async () => {
+    secureGetThrows = true;
+    await expect(eraseSecureSession(KEY)).rejects.toThrow('SecureStore unavailable');
+  });
 });
 
 describe('secureSessionStorage.setItem', () => {

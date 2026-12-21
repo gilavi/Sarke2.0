@@ -20,6 +20,10 @@ const { deleteAccount } = await import('../../lib/profileService');
 beforeEach(() => invoke.mockReset());
 
 describe('deleteAccount', () => {
+  it('does not treat an incomplete or malformed success response as deletion', async () => {
+    invoke.mockResolvedValue({ data: { pending: true }, error: null });
+    await expect(deleteAccount()).rejects.toThrow();
+  });
   it('resolves when the function returns no error', async () => {
     invoke.mockResolvedValue({ data: { ok: true }, error: null });
     await expect(deleteAccount()).resolves.toBeUndefined();
