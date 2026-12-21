@@ -10,7 +10,8 @@ but knowing it grants no rights. No change to the iOS release channel.
 The owner is bootstrapped by verified Auth UUID, with email confirmation checked
 in the deployment transaction. There is a single owner. Operators cannot change
 the owner, staff membership, user passwords, account status or subscriptions.
-This initial portal exposes chat operations, not account-management endpoints.
+The portal now includes owner-only overview and customer administration alongside
+support. Password, staff-role and account-status editing endpoints are not exposed.
 Infrastructure administrators/service-role credentials remain privileged and must
 be protected independently; this is not a promise of absolute invulnerability.
 
@@ -27,6 +28,33 @@ far-future compatibility expiry for installed clients. A trigger keeps the activ
 status/expiry stable; UI says permanent full access. Payment order creation rejects
 lifetime accounts. Owner account erasure requires their own MFA-verified session;
 no target ID from a request body can delete another account.
+
+## Owner overview and customer directory
+
+Migration `20261221233000_admin_directory.sql` adds `console_is_owner`,
+`admin_overview`, `admin_users` and `admin_grant_lifetime`. Every public admin RPC
+requires active owner membership, AAL2 and a live Auth session. The internal
+`admin_directory_rows` projection and `admin_entitlement_grants` table are not
+directly accessible to authenticated users; password hashes/tokens are never selected.
+
+Counts cover existing, non-anonymous Auth accounts, excluding soft-deleted accounts
+and accounts undergoing erasure. Active means subscription_status=active and expiry
+later than the server's current time, matching mobile access gates. Permanent grants
+use the existing lifetime trigger and compatibility date. Total = active + inactive.
+Directory search treats text literally, supports active/inactive/lifetime filters,
+and paginates 25 rows in UI (server maximum 100). Times are displayed in Tbilisi time.
+Expiry timestamps, rather than an estimated remaining-day count, are authoritative.
+
+The owner reviews a selected account and confirms its email before granting permanent
+full app access. The grant is idempotent, does not create a bank order or staff role,
+and leaves payment history intact. This release has no revocation action. Existing
+mobile clients refresh package status on foreground return, so no Android OTA is
+required for these grants. Minimal provenance records cascade with either involved
+Auth identity and were tested with the complete account-erasure workflow. The table
+has an `id` key required by that workflow's generic row snapshotter.
+
+Owner pages refresh every 30 seconds and on request; staff chat remains available
+under Support. Console cache is recreated when the authorized identity/role changes.
 
 ## Conversations and files
 

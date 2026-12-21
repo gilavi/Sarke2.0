@@ -1,0 +1,95 @@
+import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, ArrowRight, CheckCircle2, Gift, RefreshCw, Search, Users, X } from 'lucide-react';
+import { adminApi, formatDate, planName, userName, type AdminUser, type UserFilter } from './adminApi';
+
+function LoadError({ retry }: { retry: () => void }) {
+  return <div className="admin-error" role="alert"><p>მონაცემები ვერ ჩაიტვირთა. გადაამოწმე კავშირი და ადმინისტრატორის წვდომა.</p><button onClick={retry}>ხელახლა ცდა</button></div>;
+}
+export function AdminOverview({ onUsers, onSupport }: { onUsers: (filter: UserFilter) => void; onSupport: () => void }) {
+  const query = useQuery({ queryKey: ['admin', 'overview'], queryFn: adminApi.overview, refetchInterval: 30_000, retry: 1 });
+  const d = query.data;
+  return <section className="admin-page">
+    <div className="admin-page-heading"><div><p className="console-eyebrow">HUBBLE ADMIN</p><h1>მიმოხილვა</h1><p>მომხმარებლები და აპლიკაციაზე წვდომა</p></div>
+      <button disabled={query.isFetching} onClick={() => void query.refetch()} aria-label="სტატისტიკის განახლება"><RefreshCw size={18} /> განახლება</button></div>
+    {query.isError ? <LoadError retry={() => void query.refetch()} /> : !d ? <p className="console-hint" role="status">სტატისტიკა იტვირთება…</p> : <>
+      <div className="admin-stats">
+        <button className="admin-stat" onClick={() => onUsers('all')}><span>სულ რეგისტრირებული</span><strong>{d.total}</strong><small>ყველა არსებული ანგარიში <ArrowRight size={15} /></small></button>
+        <button className="admin-stat active" onClick={() => onUsers('active')}><span>აქტიური პაკეტი</span><strong>{d.active}</strong><small>თვიური და უვადო წვდომა <ArrowRight size={15} /></small></button>
+        <button className="admin-stat" onClick={() => onUsers('inactive')}><span>არააქტიური პაკეტი</span><strong>{d.inactive}</strong><small>აპლიკაციის გამოყენება შეზღუდულია <ArrowRight size={15} /></small></button>
+      </div>
+      <div className="admin-summary-grid"><article className="admin-summary"><h2>აქტიური წვდომის განაწილება</h2>
+        <div className="admin-breakdown"><span>თვიური სრული პაკეტი</span><strong>{d.monthly_active}</strong></div>
+        <div className="admin-breakdown"><span>უვადო სრული წვდომა</span><strong>{d.lifetime}</strong></div>
+        <button onClick={() => onUsers('lifetime')}><Gift size={18} /> უვადო წვდომის მქონე მომხმარებლები</button>
+      </article><article className="admin-summary"><h2>ბოლო აქტივობა</h2>
+        <div className="admin-breakdown"><span>რეგისტრაცია ბოლო 30 დღეში</span><strong>{d.registered_30_days}</strong></div>
+        <div className="admin-breakdown"><span>წაუკითხავი მიმოწერები</span><strong>{d.unread_chats}</strong></div>
+        <button onClick={onSupport}>საფორთის გახსნა <ArrowRight size={18} /></button>
+      </article></div>
+      <p className="admin-note">ვადაგასული პაკეტი ავტომატურად ითვლება არააქტიურად. წაშლილი და წაშლის პროცესში მყოფი ანგარიშები არ ითვლება. განახლებულია: {formatDate(d.as_of, true)}.</p>
+    </>}
+  </section>;
+}
+
+export function AdminUsers({ initialFilter }: { initialFilter: UserFilter }) {
+  const [search, setSearch] = useState(''); const [debounced, setDebounced] = useState('');
+  const [filter, setFilter] = useState<UserFilter>(initialFilter); const [page, setPage] = useState(0);
+  const [selected, setSelected] = useState<AdminUser | null>(null);
+  useEffect(() => { setFilter(initialFilter); setPage(0); }, [initialFilter]);
+  useEffect(() => { const t = setTimeout(() => setDebounced(search.trim()), 250); return () => clearTimeout(t); }, [search]);
+  const query = useQuery({ queryKey: ['admin', 'users', debounced, filter, page], queryFn: () => adminApi.users(debounced, filter, page),
+    enabled: search.trim() === debounced, refetchInterval: 30_000, retry: 1 });
+  const waiting = search.trim() !== debounced || query.isPending;
+  const data = waiting || query.isError ? undefined : query.data;
+  return <section className="admin-page">
+    <div className="admin-page-heading"><div><p className="console-eyebrow">ანგარიშები და პაკეტები</p><h1>მომხმარებლები</h1><p>მოძებნე ანგარიში და ნახე მისი წვდომა</p></div>
+      <button disabled={query.isFetching || waiting} onClick={() => void query.refetch()} aria-label="მომხმარებლების განახლება"><RefreshCw size={18} /> განახლება</button></div>
+    <div className="admin-toolbar"><label className="admin-search"><Search size={19} /><input aria-label="ანგარიშის ძებნა" placeholder="სახელი, გვარი ან ელფოსტა" maxLength={120} value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} /></label>
+      <label className="admin-filter">პაკეტი<select value={filter} onChange={e => { setFilter(e.target.value as UserFilter); setPage(0); }}>
+        <option value="all">ყველა</option><option value="active">აქტიური</option><option value="inactive">არააქტიური</option><option value="lifetime">უვადო წვდომა</option>
+      </select></label></div>
+    {query.isError ? <LoadError retry={() => void query.refetch()} /> : waiting ? <p className="console-hint" role="status">მომხმარებლები იტვირთება…</p> : data && <>
+      <div className="admin-results"><Users size={17} /> მოიძებნა {data.total} ანგარიში</div>
+      {data.items.length === 0 ? <p className="admin-empty">ამ პირობებით მომხმარებელი ვერ მოიძებნა.</p> : <div className="admin-table-scroll"><table className="admin-users-table"><thead><tr><th>მომხმარებელი</th><th>პაკეტი</th><th>მოქმედების ვადა</th><th>სტატუსი</th><th>მოქმედება</th></tr></thead>
+        <tbody>{data.items.map(user => <tr key={user.id}><td><strong>{userName(user)}</strong><span>{user.email || 'ელფოსტა არ არის'}</span>{user.is_owner && <small>მთავარი ადმინისტრატორი</small>}</td>
+          <td>{planName(user)}</td><td>{user.lifetime ? 'უვადო' : formatDate(user.expires_at, true)}</td>
+          <td><span className={`admin-badge ${user.access_active ? 'active' : ''}`}>{user.access_active ? 'აქტიური' : 'არააქტიური'}</span></td>
+          <td><button onClick={() => setSelected(user)} aria-label={`დეტალები: ${user.email || userName(user)}`}>დეტალები <ArrowRight size={16} /></button></td></tr>)}</tbody></table></div>}
+      <div className="admin-pagination"><span>{data.total ? `${page * 25 + 1}–${Math.min((page + 1) * 25, data.total)} / ${data.total}` : '0 ანგარიში'}</span>
+        <button disabled={page === 0} onClick={() => setPage(p => Math.max(0, p - 1))} aria-label="წინა გვერდი"><ArrowLeft size={17} /></button>
+        <button disabled={(page + 1) * 25 >= data.total} onClick={() => setPage(p => p + 1)} aria-label="შემდეგი გვერდი"><ArrowRight size={17} /></button></div>
+      <p className="admin-note">ვადები ნაჩვენებია თბილისის დროით. უვადო წვდომის მინიჭება არ ქმნის გადახდას და არ ანიჭებს ადმინისტრატორის უფლებებს.</p>
+    </>}
+    {selected && <UserDetails key={selected.id} user={selected} onClose={() => setSelected(null)} />}
+  </section>;
+}
+
+function UserDetails({ user, onClose }: { user: AdminUser; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null); const qc = useQueryClient();
+  const [confirm, setConfirm] = useState(false); const [granted, setGranted] = useState(false);
+  useEffect(() => { const dialog = ref.current; dialog?.showModal(); return () => dialog?.close(); }, []);
+  const grant = useMutation({ mutationFn: () => adminApi.grant(user.id), retry: false,
+    onSuccess: async () => { setGranted(true); setConfirm(false); await qc.invalidateQueries({ queryKey: ['admin'] }); } });
+  const lifetime = user.lifetime || granted;
+  return <dialog ref={ref} className="admin-detail" aria-labelledby="admin-user-title" onCancel={e => { e.preventDefault(); if (!grant.isPending) onClose(); }}>
+    <div className="admin-detail-heading"><div><p className="console-eyebrow">მომხმარებლის ანგარიში</p><h2 id="admin-user-title">{userName(user)}</h2></div>
+      <button aria-label="ფანჯრის დახურვა" disabled={grant.isPending} onClick={onClose}><X size={20} /></button></div>
+    <p className="admin-detail-email">{user.email || 'ელფოსტა არ არის'}</p>
+    <dl className="admin-detail-list"><div><dt>რეგისტრაცია</dt><dd>{formatDate(user.created_at, true)}</dd></div>
+      <div><dt>პაკეტი</dt><dd>{lifetime ? 'უვადო სრული წვდომა' : planName(user)}</dd></div>
+      <div><dt>სტატუსი</dt><dd>{lifetime || user.access_active ? 'აქტიური' : 'არააქტიური'}</dd></div>
+      <div><dt>მოქმედების ვადა</dt><dd>{lifetime ? 'უვადო' : formatDate(user.expires_at, true)}</dd></div>
+      {!lifetime && user.access_active && user.expires_at && <div><dt>დარჩენილი დრო</dt><dd>{Math.max(0, Math.ceil((new Date(user.expires_at).getTime() - Date.now()) / 86400000))} დღე</dd></div>}
+      {user.granted_at && <div><dt>უვადო წვდომა მინიჭებულია</dt><dd>{formatDate(user.granted_at, true)}</dd></div>}
+    </dl>
+    {granted && <p role="status" className="admin-granted"><CheckCircle2 size={20} /> უვადო სრული წვდომა მინიჭებულია.</p>}
+    {!user.profile_exists && <p className="console-error">ამ ანგარიშს პროფილი ჯერ არ აქვს. წვდომის მისანიჭებლად მომხმარებელმა რეგისტრაცია უნდა დაასრულოს.</p>}
+    {grant.isError && <p role="alert" className="console-error">მინიჭება ვერ დადასტურდა. გადაამოწმე კავშირი და წვდომა, შემდეგ სცადე ხელახლა. განმეორებით დადასტურება გადახდას არ შექმნის.</p>}
+    {!lifetime && user.profile_exists && !user.is_owner && (confirm ? <section className="admin-confirm"><h3>მიანიჭო უვადო სრული წვდომა?</h3>
+      <p><strong>{user.email || userName(user)}</strong> აპლიკაციას უფასოდ და უვადოდ გამოიყენებს. ეს არ არის ადმინისტრატორის უფლება. არსებული გადახდები უცვლელი დარჩება.</p>
+      <div><button disabled={grant.isPending} onClick={() => setConfirm(false)}>გაუქმება</button><button className="primary" disabled={grant.isPending} onClick={() => grant.mutate()}>{grant.isPending ? 'ინიჭება…' : 'დიახ, მიანიჭე უვადოდ'}</button></div>
+    </section> : <button className="primary admin-grant-button" onClick={() => { grant.reset(); setConfirm(true); }}><Gift size={18} /> უვადო წვდომის მინიჭება</button>)}
+    {lifetime && !granted && <p className="admin-note">ამ ანგარიშს უკვე აქვს მუდმივი სრული წვდომა. პაკეტის შეძენა არ სჭირდება.</p>}
+  </dialog>;
+}
