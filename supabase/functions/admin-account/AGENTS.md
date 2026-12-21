@@ -1,8 +1,8 @@
 # Account maintenance
 
-Owner-only Edge Function for confirmed profile edits and recovery emails.
-Call console_is_owner and admin_prepare_account_action using the caller's JWT.
-Never authorize with decoded claims alone or service-role console_is_owner calls.
+Administrator-only Edge Function for confirmed profile edits and recovery emails.
+Call console_is_admin and admin_prepare_account_action using the caller's JWT.
+Never authorize with decoded claims alone or service-role console_is_admin calls.
 The service key stays server-side. Only names and email may reach Admin Auth update;
 never accept password, roles, plans, redirect destinations or arbitrary metadata.
 Recovery uses the database email and the fixed production recovery URL.

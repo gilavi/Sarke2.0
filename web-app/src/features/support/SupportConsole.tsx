@@ -4,7 +4,7 @@ import { ConsoleGate } from './ConsoleGate';
 import { ConsoleShell } from './ConsoleShell';
 import './console.css';
 
-function InboxSession({ userId, role }: { userId: string; role: 'owner' | 'operator' }) {
+function InboxSession({ userId, role }: { userId: string; role: 'owner' | 'admin' | 'operator' }) {
   const [cache] = useState(() => new QueryClient({ defaultOptions: { queries: { gcTime: 0 } } }));
   useEffect(() => () => { cache.clear(); }, [cache]);
   return <QueryClientProvider client={cache}><ConsoleShell userId={userId} role={role} /></QueryClientProvider>;

@@ -19,7 +19,7 @@ Deno.serve(async req => {
   const caller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { auth, global: { headers: { Authorization: `Bearer ${jwt}` } } });
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth });
   const result = await accountAction(body, {
-    authorize: async () => { const r = await caller.rpc('console_is_owner'); return !r.error && r.data === true; },
+    authorize: async () => { const r = await caller.rpc('console_is_admin'); return !r.error && r.data === true; },
     prepare: async input => {
       const r = await caller.rpc('admin_prepare_account_action', { p_user: input.userId, p_action: input.action, p_expected_email: input.expectedEmail });
       if (r.error) {

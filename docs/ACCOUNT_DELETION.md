@@ -41,6 +41,17 @@ Anonymous Auth sessions are excluded. Disposable live QA must use trusted
 The owner/MFA overview exposes the total and explicit start date. Historical
 deletions before deployment cannot be reconstructed and are not represented as zero.
 
+## Anonymous financial sums
+
+Migration 20261222020000 adds a BEFORE DELETE Auth trigger, in the same hard-erasure
+transaction. It aggregates the user's verified purchases into private daily GEL
+gross/refund totals and counts. It retains no user ID, payment ID, bank order ID,
+email, receipt, or exact transaction timestamp. Individual payment/order rows and
+staff-change audit rows still cascade. Repeated deletion does not add the sums twice.
+Rolled-back erasure rolls back these aggregates too. Historical payment data erased
+before this feature cannot be reconstructed. Once identifiers are erased, later
+bank adjustments cannot be matched to that former account automatically.
+
 ## Device cleanup
 
 

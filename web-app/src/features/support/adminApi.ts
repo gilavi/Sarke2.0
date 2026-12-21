@@ -12,6 +12,13 @@ export type Overview = { total: number; active: number; inactive: number; lifeti
   deleted_accounts: number; deletion_tracking_started_at: string };
 export type UserPage = { items: AdminUser[]; total: number; as_of: string };
 export type ProfileEdit = { firstName: string; lastName: string; email: string };
+export type StaffRole = 'owner' | 'admin' | 'operator';
+export type StaffMember = { id: string; email: string | null; first_name: string | null; last_name: string | null;
+  role: StaffRole; active: boolean; modified_at: string; mfa_ready: boolean };
+export type FinanceTotal = { gross_tetri: number; refund_tetri: number; net_tetri: number | null; purchases: number; issues: number; anonymous_purchases: number };
+export type FinancePage = { totals: { all: FinanceTotal; month: FinanceTotal; selected: FinanceTotal }; total: number; as_of: string;
+  items: { id: string; user_id: string; email: string | null; first_name: string | null; last_name: string | null;
+    paid_at: string; gross_tetri: number; refund_tetri: number; issues: number }[] };
 
 async function accountAction(body: Record<string, unknown>): Promise<void> {
   const { data, error } = await consoleClient.functions.invoke('admin-account', { body });
@@ -29,6 +36,9 @@ async function call<T>(name: string, args?: Record<string, unknown>): Promise<T>
   return data as T;
 }
 export const adminApi = {
+  finance: (from: string, to: string, page: number) => call<FinancePage>('admin_finance', { p_from: from || null, p_to: to || null, p_offset: page * 25, p_limit: 25 }),
+  staff: () => call<StaffMember[]>('admin_staff_list'),
+  setStaff: (id: string, role: 'admin' | 'operator' | 'none', version: string | null) => call<{ ok: boolean }>('admin_staff_set', { p_user: id, p_role: role, p_expected_version: version }),
   overview: () => call<Overview>('admin_overview'),
   users: (search: string, filter: UserFilter, page: number) => call<UserPage>('admin_users', {
     p_search: search.trim(), p_filter: filter, p_offset: page * 25, p_limit: 25,

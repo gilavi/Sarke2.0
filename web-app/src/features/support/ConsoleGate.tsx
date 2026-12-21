@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { ShieldCheck, LockKeyhole, LogOut } from 'lucide-react';
 import { consoleClient as client } from './consoleClient';
 
-type Access = { id: string; role: 'owner' | 'operator' };
+type Access = { id: string; role: 'owner' | 'admin' | 'operator' };
 export function ConsoleGate({ children }: { children: (access: Access) => ReactNode }) {
   const [step, setStep] = useState<'loading' | 'login' | 'denied' | 'mfa' | 'ready'>('loading');
   const [access, setAccess] = useState<Access | null>(null);
@@ -14,7 +14,7 @@ export function ConsoleGate({ children }: { children: (access: Access) => ReactN
     if (authError || !user) { setStep('login'); setAccess(null); return; }
     const membership = await client.from('support_staff').select('role,active').eq('id', user.id).maybeSingle();
     if (membership.error) throw membership.error;
-    if (!membership.data?.active) { setStep('denied'); setAccess(null); return; }
+    if (!membership.data?.active || !['owner', 'admin', 'operator'].includes(membership.data.role)) { setStep('denied'); setAccess(null); return; }
     const a = { id: user.id, role: membership.data.role } as Access;
     setAccess(a);
     const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -75,7 +75,7 @@ export function ConsoleGate({ children }: { children: (access: Access) => ReactN
   }
   if (step === 'ready' && access) return <div className="support-console">
     <header className="console-top"><span><ShieldCheck size={22} /> HUBBLE <b>CONSOLE</b></span>
-      <span className="console-role">{access.role === 'owner' ? 'მთავარი ადმინისტრატორი' : 'ოპერატორი'} · 2FA</span>
+      <span className="console-role">{access.role === 'owner' ? 'მთავარი ადმინისტრატორი' : access.role === 'admin' ? 'ადმინისტრატორი' : 'ოპერატორი'} · 2FA</span>
       <button onClick={() => void logout()}><LogOut size={18} /> გამოსვლა</button></header>
     {children(access)}</div>;
   return <main className="support-console console-auth"><section className="console-auth-card">
