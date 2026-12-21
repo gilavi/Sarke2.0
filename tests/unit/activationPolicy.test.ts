@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { activePackage, allowedWithoutPackage, daysRemaining } from '../../features/activation/policy';
-import { verifiedReceipt } from '../../supabase/functions/_shared/activation';
+import { activePackage, allowedWithoutPackage, daysRemaining, ACTIVATION_PRICE_LABEL } from '../../features/activation/policy';
+import { verifiedReceipt, ACTIVATION_PRICE_LABEL as SERVER_PRICE_LABEL } from '../../supabase/functions/_shared/activation';
 
 const now = Date.parse('2026-12-17T10:00:00Z');
 const future = '2027-01-16T10:00:00Z';
 describe('package access', () => {
+  it('displays the exact current server price without importing server-only files into Metro', () => {
+    expect(ACTIVATION_PRICE_LABEL).toBe(SERVER_PRICE_LABEL);
+  });
   it('requires active status and a strictly future, valid expiry', () => {
     expect(activePackage('active', future, now)).toBe(true);
     for (const expiry of [null, '', 'invalid', '2026-12-17T10:00:00Z', '2026-12-16T10:00:00Z']) expect(activePackage('active', expiry, now)).toBe(false);

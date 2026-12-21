@@ -1,5 +1,7 @@
 # What's New — Hubble Changelog
 
+> Android's 24.99 GEL label is mirrored in its pure policy module and tested against the server offer, preserving the Metro server-folder exclusion.
+
 > 2026-12-21: package price is now 24.99 GEL / 30 days. New checkout requires the displayed price in integer tetri; historical orders retain their original amount. See PACKAGE_PRICE_2499.md.
 
 > 2026-12-21: paid-only packages; no PDF quantity cap. Inactive/expired packages require activation. See PAID_PACKAGE_ONLY.md.

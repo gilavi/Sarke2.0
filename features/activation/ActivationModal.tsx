@@ -1,4 +1,3 @@
-import { ACTIVATION_PRICE_LABEL } from '../../supabase/functions/_shared/activation';
 import { Modal, View } from 'react-native';
 import { X, LockKeyhole } from 'lucide-react-native';
 import { A11yText as Text } from '../../components/primitives/A11yText';
@@ -6,7 +5,7 @@ import { Button } from '../../components/primitives/Button';
 import { IconButton } from '../../components/primitives/IconButton';
 import { HomeThemeProvider } from '../android-home/HomeThemeProvider';
 import { useTheme } from '../../lib/theme';
-import { ACTIVATION_BODY, ACTIVATION_FAILED, ACTIVATION_TITLE } from './policy';
+import { ACTIVATION_BODY, ACTIVATION_FAILED, ACTIVATION_TITLE, ACTIVATION_PRICE_LABEL } from './policy';
 
 type Props = { visible: boolean; failed: boolean; busy: boolean; onClose: () => void; onActivate: () => void };
 export function ActivationModal(props: Props) {

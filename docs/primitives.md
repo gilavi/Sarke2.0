@@ -615,4 +615,4 @@ Tile location matches the pin anchor; no company records or coordinates change.
 
 ## Package price and bank amounts
 
-`supabase/functions/_shared/activation.ts` owns the integer-tetri price, display label and exact decimal receipt parser. Mobile activation and web checkout import this pure contract. Server receipts are always matched to the stored original order amount, never the current offer. See `PACKAGE_PRICE_2499.md`.
+`supabase/functions/_shared/activation-price.json` owns the integer-tetri price, exported by `activation.ts` with the exact decimal receipt parser. Web checkout imports the JSON; Android mirrors the label in `features/activation/policy.ts` with a parity test because Metro excludes server folders. Server receipts always match the stored original order amount, never the current offer. See `PACKAGE_PRICE_2499.md`.

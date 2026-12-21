@@ -13,3 +13,6 @@ export function allowedWithoutPackage(name: string) {
   return ['(tabs)', 'home', 'more', 'profile', 'account-settings', 'terms', 'index', '+not-found'].includes(name)
     || name === '(auth)' || name.startsWith('(auth)/') || name.startsWith('payment/');
 }
+/** Mobile display mirror; activationPolicy tests enforce parity with the server offer. */
+export const ACTIVATION_PRICE_LABEL = '24.99';
+
