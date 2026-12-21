@@ -1,6 +1,6 @@
 # Paid package only — 2026-12-21
 
-The package remains 0.50 GEL for 30 calendar days. Active means an active status
+The package remains 24.99 GEL for 30 calendar days. Active means an active status
 and a strictly future expiry; null/invalid/elapsed expiry never grants access.
 
 - Android keeps its existing Home/More/profile access policy. An active package
@@ -16,7 +16,7 @@ and a strictly future expiry; null/invalid/elapsed expiry never grants access.
   denial opens the same activation checkout as Home. No usage meters remain.
 - Website marketing, account cards and activation modal show one paid package;
   quota counters and free-plan promises are removed. Support AI product copy
-  also uses the current 0.50 GEL / 30-day package.
+  also uses the current 24.99 GEL / 30-day package.
 - Migration changes the shared server entitlement check (including old clients).
   Only Android receives an OTA; no iOS binary/update is published.
 

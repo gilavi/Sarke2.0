@@ -219,7 +219,7 @@ Profile activation adds `activation_orders` (own-order reads, server-only writes
 and `checkout_handoffs` (server-only one-time code hashes). Migration
 `20261217193000_profile_activation.sql` protects subscription fields and adds
 atomic payment settlement and handoff redemption. The Android package costs
-0.50 GEL for 30 days. See [activation flow](docs/PROFILE_ACTIVATION.md).
+24.99 GEL for 30 days. See [activation flow](docs/PROFILE_ACTIVATION.md).
 
 Schema + seed already applied to the hosted project. Migrations are preserved for reference.
 

@@ -6,7 +6,8 @@ declare
 begin
   insert into auth.users(id,email) values(u, 'activation-transaction-test@example.invalid');
   insert into public.users(id,email,first_name,last_name) values(u,'activation-transaction-test@example.invalid','Test','Activation') on conflict(id) do nothing;
-  insert into public.activation_orders(id,user_id,bog_order_id) values(o,u,'transaction-test-a'),(o2,u,'transaction-test-b');
+  -- Historical price remains valid for orders already created.
+  insert into public.activation_orders(id,user_id,bog_order_id,amount_tetri) values(o,u,'transaction-test-a',50),(o2,u,'transaction-test-b',50);
   perform public.settle_activation_order(o,'transaction-test-a','pending',50,'GEL');
   if (select subscription_status from public.users where id=u) <> 'free' then raise exception 'Pending granted access'; end if;
   begin

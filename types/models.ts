@@ -759,6 +759,7 @@ export interface ActivationOrder {
   id: string;
   user_id: string;
   bog_order_id: string | null;
+  /** Immutable price snapshot in tetri; new orders cost 2499, older orders keep their price. */
   amount_tetri: number;
   currency: string;
   status: 'pending' | 'success' | 'failed' | 'refunded';

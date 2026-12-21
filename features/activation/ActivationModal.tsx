@@ -1,3 +1,4 @@
+import { ACTIVATION_PRICE_LABEL } from '../../supabase/functions/_shared/activation';
 import { Modal, View } from 'react-native';
 import { X, LockKeyhole } from 'lucide-react-native';
 import { A11yText as Text } from '../../components/primitives/A11yText';
@@ -23,7 +24,7 @@ function Content({ failed, busy, onClose, onActivate }: Props) {
       </View>
       <Text accessibilityRole="header" style={{ color: theme.colors.ink, fontWeight: '800', fontSize: 23 }}>{ACTIVATION_TITLE}</Text>
       <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.inkSoft, fontSize: 16, lineHeight: 25 }}>{failed ? ACTIVATION_FAILED : ACTIVATION_BODY}</Text>
-      <Text style={{ color: theme.colors.inkSoft }}>0.50 ₾ · 30 კალენდარული დღე</Text>
+      <Text style={{ color: theme.colors.inkSoft }}>{ACTIVATION_PRICE_LABEL} ₾ · 30 კალენდარული დღე</Text>
       <Button title={ACTIVATION_TITLE} loading={busy} onPress={onActivate} size="lg" style={{ backgroundColor: '#E6F25A' }} />
     </View>
   </View>;

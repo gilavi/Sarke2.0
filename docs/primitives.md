@@ -612,3 +612,7 @@ bypass). useMapCardVisibility gates loading to the foreground, focused route
 and screen-intersecting cards. No WebViews/native Google Maps in carousels and
 no offscreen prefetch. Keep OSM attribution visible above masks and card content.
 Tile location matches the pin anchor; no company records or coordinates change.
+
+## Package price and bank amounts
+
+`supabase/functions/_shared/activation.ts` owns the integer-tetri price, display label and exact decimal receipt parser. Mobile activation and web checkout import this pure contract. Server receipts are always matched to the stored original order amount, never the current offer. See `PACKAGE_PRICE_2499.md`.
