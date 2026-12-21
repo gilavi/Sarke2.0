@@ -102,3 +102,24 @@ the dated support QA report. No real customer data is sent as test content.
 Rollback: publish the preceding Android OTA/web commit to remove UI entry points.
 Keep additive backend schema until all new clients are retired. Do not remove
 the deletion manifest integration while support files exist.
+## Account maintenance
+
+The owner-only user details dialog supports first name, last name and login email
+changes, with a confirmation step showing the previous and replacement email.
+Email changes take effect immediately through the Supabase Admin Auth API; the
+administrator must verify that the replacement address belongs to the customer.
+No password, role, billing or entitlement attributes are accepted by this endpoint.
+An Auth trigger mirrors display names/email to public.users in the same transaction.
+
+Password recovery requests send Supabase's existing SMTP recovery template to the
+current Auth email. The redirect is exactly https://hubble.ge/app/recovery.html,
+added to the Auth allow list without replacing existing entries. This separate
+page uses an in-memory recovery session, clears URL tokens and never replaces the
+admin console's session. The customer chooses their own password. Provider errors
+and throttling are shown as failures, not delivery confirmations.
+
+Both operations require owner + AAL2 + a live session. Principal owner accounts,
+deleted/deleting accounts and stale email selections are rejected server-side.
+Requests are recorded without old/new PII or secrets in admin_account_actions;
+rows cascade away when either actor or target is erased. Recovery has a 60-second
+per-target cooldown and 20 requests/hour per actor, in addition to SMTP limits.
