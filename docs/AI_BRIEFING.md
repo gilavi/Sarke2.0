@@ -1,5 +1,7 @@
 # AI Agent Briefing — Hubble
 
+> 2026-12-21: Account activation action and payment-history wrapper use DOM controls; native animated wrappers raised web runtime errors during the paid-package browser checks.
+
 > 2026-12-21: paid-only packages; no PDF quantity cap. Inactive/expired packages require activation. See PAID_PACKAGE_ONLY.md.
 
 > 2026-12-17: web deployment and root E2E runners pinned to Ubuntu 24.04 because the locked

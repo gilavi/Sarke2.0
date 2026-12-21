@@ -1,7 +1,7 @@
 /**
  * Account page interaction tests. Currently 44% covered; this adds:
  * - rendering with each pdf-usage status (active/expired/free)
- * - clicking "PRO" / "განახლება" navigates to /subscribe
+ * - clicking "პროფილის აქტივაცია" / "განახლება" navigates to /subscribe
  * - clicking profile/password buttons opens the modals
  * - appearance toggle calls useTheme.toggleMode
  */
@@ -63,7 +63,7 @@ describe('Account - pdf-usage variants', () => {
     } as never);
     renderPage(<Account />);
     expect(screen.getByText(/პაკეტი არ არის აქტიური/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /PRO/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /პროფილის აქტივაცია/ })).toBeInTheDocument();
   });
 
   it('renders the ACTIVE PRO state with cancel button', () => {
@@ -84,7 +84,7 @@ describe('Account - pdf-usage variants', () => {
     } as never);
     renderPage(<Account />);
     expect(screen.getByText(/პაკეტის ვადა ამოიწურა/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /PRO/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /პროფილის აქტივაცია/ })).toBeInTheDocument();
   });
 });
 

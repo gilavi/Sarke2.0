@@ -24,3 +24,7 @@ Validation: SQL transaction covers inactive zero use, missing/elapsed expiry,
 foreign/anonymous callers, paid counts 30/1000/1000000 and integer saturation.
 Unit and browser checks cover activation copy, no quotas and paid/unpaid states.
 Payment amounts, settlement idempotency, refunds and stored documents are unchanged.
+
+Browser validation also exposed native animation wrapper errors on web Account.
+Its activation button and static payment-history panel now use DOM components;
+the shared mobile primitives and Android OTA are unaffected by this web-only fix.

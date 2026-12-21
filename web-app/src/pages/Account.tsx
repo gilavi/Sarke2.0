@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentType } from 'react';
 type LucideIcon = ComponentType<import('lucide-react').LucideProps>;
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
-import { Modal, PasswordInput } from '@mantine/core';
+import { Modal, Paper, PasswordInput } from '@mantine/core';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,9 +18,8 @@ import {
   Receipt, User, KeyRound, Award, ScrollText,
   ChevronRight, Moon, Sun, Check, CalendarDays, Infinity as InfinityIcon, ArrowRight, AlertTriangle,
 } from 'lucide-react';
-// Shared primitives for the display surfaces; web Button/Input stay in the
-// form-coupled modals + cancel dialog (submit/close wiring) for a later pass.
-import { Button as DSButton, Card as DSCard, Badge as DSBadge } from '@root/components/primitives';
+// Use DOM controls for the account actions and static payment-history panel.
+import { Badge as DSBadge } from '@root/components/primitives';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/lib/theme';
@@ -315,11 +314,12 @@ export default function Account() {
             </AlertDialog>
           )}
           {(usage?.status === 'expired' || usage?.status === 'free' || (usage?.status === 'active' && cancelled)) && (
-            <DSButton
-              title={usage.status === 'active' ? 'განახლება' : 'PRO'}
+            <Button
               size="sm"
-              onPress={() => navigate('/subscribe')}
-            />
+              onClick={() => navigate('/subscribe')}
+            >
+              {usage.status === 'active' ? 'განახლება' : 'პროფილის აქტივაცია'}
+            </Button>
           )}
         </div>
         {/* Actions */}
@@ -415,7 +415,7 @@ export default function Account() {
       />
 
       {/* Payment history */}
-      <DSCard>
+      <Paper withBorder radius="lg" p="md" className="bg-[var(--bg-card)] border-[var(--border-default)]">
         <div className="mb-3 flex items-center gap-2 text-base font-semibold text-neutral-900 dark:text-neutral-100">
           <Receipt size={16} /> გადახდის ისტორია
         </div>
@@ -445,7 +445,7 @@ export default function Account() {
             ))}
           </ul>
         )}
-      </DSCard>
+      </Paper>
 
       {/* Modals */}
       <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
