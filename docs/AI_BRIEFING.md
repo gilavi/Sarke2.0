@@ -1,3 +1,10 @@
+## 2026-12-21: Owner administration
+
+The existing console now has Overview, Users and Support navigation. Owners can
+see all current account/package counts, search paginated customers and grant
+permanent full access after confirmation. Operators retain support-only access.
+No payment, password or role change is part of a package grant. See SUPPORT_CONSOLE.md.
+
 ## 2026-12-21: Support console and permanent owner access
 
 Android support chat beside the bell, private file exchange, MFA-protected staff inbox and a server-managed lifetime principal entitlement. See [SUPPORT_CONSOLE.md](SUPPORT_CONSOLE.md).

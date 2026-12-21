@@ -427,3 +427,7 @@ Private account_deletions and account_deletion_files tables retain only in-progr
 ### Support console schema (2026-12-21)
 
 Migration 20261221220000_support_console adds support_staff, support_threads, support_messages, support_files, the private support-files bucket, users.subscription_lifetime, MFA-scoped RPCs/RLS and account-erasure hooks. See [docs/SUPPORT_CONSOLE.md](docs/SUPPORT_CONSOLE.md).
+
+Migration `20261221233000_admin_directory.sql` adds owner-only customer statistics,
+paginated account/package lookup and confirmed permanent access grants, plus
+erasure-compatible grant provenance. All admin RPCs require owner membership and MFA.
