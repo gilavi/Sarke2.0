@@ -799,3 +799,8 @@ export interface CheckoutHandoff {
   created_at: string;
 }
 
+
+/** Server-only temporary deletion state; erased with Auth. */
+export interface AccountDeletionState { user_id: string; requested_at: string; }
+/** Server-only manifest: remove bytes through Storage API before acknowledgement. */
+export interface AccountDeletionFile { user_id: string; bucket_id: string; object_name: string; }

@@ -250,3 +250,6 @@ npm run lint        # tsc --noEmit + check-primitives.mjs
 
 **Full context → [`ONBOARDING.md`](../ONBOARDING.md)**  
 **Last sync:** 2026-06-11
+
+## 2026-12-21: Complete account erasure
+Storage-first retryable deletion, atomic database/Auth erasure and old-session/write guards. No deleted-user archive. See ACCOUNT_DELETION.md for cleanup and external retention boundaries.

@@ -2549,3 +2549,6 @@ All 9 equipment inspection types (excavator, forklift, bobcat, cargo-platform, s
 ---
 
 _For detailed context: [`ONBOARDING.md`](../ONBOARDING.md) | [`AI_BRIEFING.md`](AI_BRIEFING.md)_
+
+## 2026-12-21: Complete account erasure
+Storage-first retryable deletion, atomic database/Auth erasure and old-session/write guards. No deleted-user archive. See ACCOUNT_DELETION.md for cleanup and external retention boundaries.

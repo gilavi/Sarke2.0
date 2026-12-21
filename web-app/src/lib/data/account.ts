@@ -49,8 +49,15 @@ export async function updateUserName(
 
 /** Permanently deletes the currently authenticated Supabase user. */
 export async function deleteAccount(): Promise<void> {
-  const { error } = await supabase.functions.invoke('delete-account', { body: {} });
-  if (error) throw error;
+  const { data, error } = await supabase.functions.invoke('delete-account', { body: {} });
+  if (error) throw new Error('წაშლა ჯერ არ დასრულებულა. გთხოვთ, სცადოთ თავიდან — პროცესი გაგრძელდება.');
+  if (data?.ok !== true) throw new Error('ანგარიშის წაშლა ვერ დადასტურდა. სცადეთ თავიდან.');
   // Clear the local browser session after the server has deleted the account.
   await supabase.auth.signOut({ scope: 'local' });
+  // Remove this dashboard's persisted drafts/preferences as well as its session.
+  for (const storage of [localStorage, sessionStorage]) {
+    for (const key of Object.keys(storage)) {
+      if (/^(hubble[.:-]|sarke[.:-]|sb-|regulation_|regulations_|pending-create)/.test(key)) storage.removeItem(key);
+    }
+  }
 }

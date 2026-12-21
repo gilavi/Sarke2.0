@@ -34,6 +34,9 @@ export default function DeleteAccount() {
     setBusy(true);
     try {
       await deleteAccount();
+      setPassword('');
+      setEmail('');
+      setConfirmation('');
       setDone(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ანგარიშის წაშლა ვერ მოხერხდა. მოგვწერე support@hubble.ge');
@@ -65,8 +68,10 @@ export default function DeleteAccount() {
 
             <div className="mb-7 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
               <div className="mb-1 flex items-center gap-2 font-semibold"><AlertTriangle size={17} /> წაშლის შედეგი</div>
-              წაიშლება ანგარიშის პროფილი და მასთან დაკავშირებული აპის მონაცემები, მათ შორის შენახული
-              ჩანაწერები და დოკუმენტები. უკვე გადმოწერილი PDF-ები და SMS შეტყობინებები უკან ვერ წაიშლება.
+              წაიშლება პროფილი, კომპანიები, ჩანაწერები, გადახდის ისტორია და ჩვენს საცავში არსებული
+              თქვენი ფოტოები, PDF-ები და ხელმოწერები. უკვე გადმოწერილი ან გაზიარებული ასლები,
+              SMS შეტყობინებები და ბანკის ჩანაწერები ამ მოქმედებით არ იშლება.
+              ინფრასტრუქტურის სარეზერვო ასლებსა და ტექნიკურ ლოგებზე მათი შენახვის ვადები მოქმედებს.
             </div>
 
             {!verified ? (
