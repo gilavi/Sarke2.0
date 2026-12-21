@@ -8,6 +8,7 @@ export interface PdfUsage {
   isLocked: boolean;
   status: 'free' | 'active' | 'expired';
   expiresAt: string | null;
+  lifetime?: boolean;
 }
 
 export function usePdfUsage() {
@@ -19,7 +20,7 @@ export function usePdfUsage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('users')
-        .select('pdf_count, subscription_status, subscription_expires_at')
+        .select('pdf_count, subscription_status, subscription_expires_at, subscription_lifetime')
         .eq('id', userId!)
         .single();
       if (error) throw error;
@@ -36,6 +37,7 @@ export function usePdfUsage() {
         isLocked: status !== 'active',
         status,
         expiresAt: (data.subscription_expires_at as string | null) ?? null,
+        lifetime: data.subscription_lifetime === true,
       };
     },
     enabled: !!userId,

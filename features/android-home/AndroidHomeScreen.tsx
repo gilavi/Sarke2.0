@@ -22,6 +22,7 @@ import { HomeActivity } from './HomeActivity';
 import { HomeTip } from './HomeTip';
 import { HomeThemeProvider } from './HomeThemeProvider';
 import { ActivationBoundary } from '../activation/ActivationBoundary';
+import { SupportButton } from '../support/SupportButton';
 
 /** Android-only Home composition. iOS keeps the existing home.tsx route. */
 export function AndroidHomeScreen() {
@@ -54,18 +55,20 @@ function HomeContent() {
       <ScrollView contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: insets.top + 18, paddingBottom: 84 + insets.bottom }}
         refreshControl={<RefreshControl queries={[certs, templates, stats]} onRefresh={() => invalidateRecordLists(qc)} />}>
-        <ActivationBoundary>
         <View style={styles.hero}>
           <View style={styles.dateRow}>
             <Text style={[styles.date, { color: theme.colors.inkFaint }]}>{todayFormatted(i18n.language)}</Text>
-            <View>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <SupportButton />
+            <ActivationBoundary><View>
               <IconButton icon={Bell} size="lg" variant="outline" a11yLabel={t('androidHome.reminders')}
                 onPress={() => router.push('/(tabs)/calendar')} style={{ backgroundColor: theme.colors.surface }} />
               {overdue > 0 && <View pointerEvents="none" style={[styles.badge, { backgroundColor: theme.colors.accent, borderColor: theme.colors.surface }]} />}
-            </View>
+            </View></ActivationBoundary></View>
           </View>
           <Text style={[styles.greeting, { color: theme.colors.ink }]}>{greetingFor(name, t)}</Text>
         </View>
+        <ActivationBoundary>
         <HomeProjects />
         <HomeActionGrid />
         <PendingSyncSection />

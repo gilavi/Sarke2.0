@@ -10,7 +10,7 @@ export function daysRemaining(expiry: string | null | undefined, now = Date.now(
 }
 /** Exact navigator route names; nested tabs receive their own boundary. */
 export function allowedWithoutPackage(name: string) {
-  return ['(tabs)', 'home', 'more', 'profile', 'account-settings', 'terms', 'index', '+not-found'].includes(name)
+  return ['(tabs)', 'home', 'more', 'profile', 'account-settings', 'terms', 'support', 'index', '+not-found'].includes(name)
     || name === '(auth)' || name.startsWith('(auth)/') || name.startsWith('payment/');
 }
 /** Mobile display mirror; activationPolicy tests enforce parity with the server offer. */

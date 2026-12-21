@@ -66,6 +66,9 @@ Deno.serve(async (req) => {
 
     const { data: { user }, error: authError } = await supabase.auth.getUser(jwt);
     if (authError || !user) return json({ error: 'unauthorized' }, 401);
+    const entitlement = await supabase.from('users').select('subscription_lifetime').eq('id', user.id).single();
+    if (entitlement.error) throw entitlement.error;
+    if (entitlement.data.subscription_lifetime) return json({ error: 'ამ ანგარიშს უკვე აქვს მუდმივი სრული წვდომა.' }, 409);
 
     // Optional client-supplied redirect URLs (web flow). Mobile callers send no
     // body and fall back to the sarke2:// deep links below.

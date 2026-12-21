@@ -8,6 +8,9 @@ Deno.serve(async req => {
     const db = admin();
     const user = await authenticated(req, db);
     if (!user) return json({ error: 'unauthorized' }, 401);
+    const entitlement = await db.from('users').select('subscription_lifetime').eq('id', user.id).single();
+    if (entitlement.error) throw entitlement.error;
+    if (entitlement.data.subscription_lifetime) return json({ error: 'ამ ანგარიშს უკვე აქვს მუდმივი სრული წვდომა.' }, 409);
     const body = await req.json().catch(() => ({}));
     // A cached checkout must show the new price before it can create an order.
     if (body.expected_amount_tetri !== ACTIVATION_PRICE_TETRI) return json({ error: 'price_changed', amount_tetri: ACTIVATION_PRICE_TETRI, currency: 'GEL' }, 409);

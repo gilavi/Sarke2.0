@@ -22,6 +22,17 @@ Deno.serve(async req => {
   if (error || !data.user) return json({ error: 'Invalid session' }, 401);
   // Body deliberately ignored: only the verified caller can be erased.
   const uid = data.user.id;
+  // The principal administrator must step up before erasing their own identity.
+  // No other user or support operator can submit a target account ID here.
+  const membership = await db.from('support_staff').select('role').eq('id', uid).maybeSingle();
+  if (membership.error) return json({ error: 'Account protection unavailable' }, 503);
+  if (membership.data?.role === 'owner') {
+    const caller = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: `Bearer ${jwt}` } },
+    });
+    const assurance = await caller.rpc('support_is_staff');
+    if (assurance.error || assurance.data !== true) return json({ error: 'მთავარი ადმინისტრატორის ანგარიშის წაშლას ორფაქტორიანი დადასტურება სჭირდება.' }, 403);
+  }
   const checked = async (query: PromiseLike<{ error: unknown }>) => {
     const result = await query;
     if (result.error) throw new Error('Account cleanup failed');

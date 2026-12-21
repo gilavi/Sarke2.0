@@ -423,3 +423,7 @@ results: docs/ANDROID_HOME_RELEASE_20261217.md. 126 focused tests and lint pass.
 
 ### Account deletion schema (20261221190000)
 Private account_deletions and account_deletion_files tables retain only in-progress cleanup state and cascade away on completion. Service-role prepare/ack/finish RPCs erase managed files and the Auth/public record graph; risk_assessments.user_id cascades. See docs/ACCOUNT_DELETION.md for retry, access guards and retention boundaries.
+
+### Support console schema (2026-12-21)
+
+Migration 20261221220000_support_console adds support_staff, support_threads, support_messages, support_files, the private support-files bucket, users.subscription_lifetime, MFA-scoped RPCs/RLS and account-erasure hooks. See [docs/SUPPORT_CONSOLE.md](docs/SUPPORT_CONSOLE.md).

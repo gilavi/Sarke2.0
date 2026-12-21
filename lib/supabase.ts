@@ -51,6 +51,7 @@ if (!appStateSub) {
 }
 
 export const STORAGE_BUCKETS = {
+  supportFiles: 'support-files',
   certificates: 'certificates',
   answerPhotos: 'answer-photos',
   pdfs: 'pdfs',

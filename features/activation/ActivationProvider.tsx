@@ -9,6 +9,7 @@ import { ActivationModal } from './ActivationModal';
 
 type Access = {
   locked: boolean; loading: boolean; active: boolean; expiresAt: string | null;
+  lifetime: boolean;
   prompt: () => void; fail: () => void; checkout: () => Promise<void>;
   refresh: () => Promise<unknown>; guard: (action: () => void) => void;
 };
@@ -51,7 +52,7 @@ export function ActivationProvider({ children }: { children: ReactNode }) {
     finally { running.current = false; setBusy(false); }
   }, [usage.refetch]);
   return <Context.Provider value={{ locked, loading: signedIn && !usage.data && usage.isFetching, active,
-    expiresAt: usage.data?.expiresAt ?? null, prompt, fail, checkout, refresh,
+    expiresAt: usage.data?.expiresAt ?? null, lifetime: usage.data?.lifetime === true, prompt, fail, checkout, refresh,
     guard: action => { if (locked) prompt(); else action(); } }}>
     {children}
     {Platform.OS === 'android' && <ActivationModal visible={modal !== null} failed={modal === 'failed'} busy={busy}

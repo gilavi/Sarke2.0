@@ -1,3 +1,7 @@
+## 2026-12-21: Support console and permanent owner access
+
+Android support chat beside the bell, private file exchange, MFA-protected staff inbox and a server-managed lifetime principal entitlement. See [SUPPORT_CONSOLE.md](SUPPORT_CONSOLE.md).
+
 ## 2026-12-21: Complete account deletion
 
 Account deletion now removes managed files before database records, supports retry after failure, clears local account data and blocks old sessions from recreating records. Details and retention boundaries: [ACCOUNT_DELETION.md](ACCOUNT_DELETION.md).

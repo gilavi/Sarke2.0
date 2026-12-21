@@ -40,3 +40,5 @@ report, risk, toolbox, checklist / PPE, incident, organizational documentation.
 `RefreshControl`, `ProjectCardMap`, `ProjectPickerSheet`, `ProjectMapModal`,
 `ReportCardRail`, `routeForInspection`, `formatShortDateTime`,
 `useCreateRiskAssessment`, `saveRecordThroughOutbox`.
+
+SupportButton sits beside the bell and outside ActivationBoundary so unpaid users can contact support. Badge reflects unread staff replies.

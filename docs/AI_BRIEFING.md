@@ -1,3 +1,7 @@
+## 2026-12-21: Support console and permanent owner access
+
+Android support chat beside the bell, private file exchange, MFA-protected staff inbox and a server-managed lifetime principal entitlement. See [SUPPORT_CONSOLE.md](SUPPORT_CONSOLE.md).
+
 ## 2026-12-21: Account erasure
 
 See [ACCOUNT_DELETION.md](ACCOUNT_DELETION.md): Storage-first resumable deletion, atomic Auth/DB erasure, stale-session/write guards and device cleanup. No deleted-user archive; bank records, exported copies and provider backups/logs are outside immediate erasure.

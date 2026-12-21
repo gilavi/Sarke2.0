@@ -78,6 +78,6 @@ persistQueryClient({
     // persisted copies ARE the offline data source for Home/History and what
     // makes the non-forced boot warm-up in lib/apiHooks.ts a network no-op.
     shouldDehydrateQuery: (query) =>
-      query.state.status === 'success' && query.queryKey[0] !== 'ui-strings',
+      query.state.status === 'success' && query.queryKey[0] !== 'ui-strings' && query.queryKey[0] !== 'support',
   },
 });

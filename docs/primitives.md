@@ -619,3 +619,6 @@ Tile location matches the pin anchor; no company records or coordinates change.
 
 ## Account erasure
 lib/storage-purge.ts owns purgeDeletedAccountStorage/resumeDeletedAccountCleanup after confirmed server deletion. lib/secureSessionStorage.ts owns strict eraseSecureSession. supabase/functions/delete-account/erase.ts owns server Storage-before-identity orchestration; SQL erasure RPCs are service-role only.
+
+## Support chat
+features/support owns the customer conversation and API contract. SupportButton is outside ActivationBoundary; /support is exempt from the paid gate. Chat queries are memory-only; native attachments use storageApi.uploadFromUri and STORAGE_BUCKETS.supportFiles.
