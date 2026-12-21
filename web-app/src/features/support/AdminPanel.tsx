@@ -30,7 +30,7 @@ export function AdminOverview({ onUsers, onSupport }: { onUsers: (filter: UserFi
         <button onClick={onSupport}>საფორთის გახსნა <ArrowRight size={18} /></button>
       </article></div>
       <p className="admin-note">წაშლილი ანგარიშების რაოდენობა აღირიცხება {formatDate(d.deletion_tracking_started_at, true)}-დან. მანამდე წაშლილი ანგარიშები ამ რიცხვში არ შედის. ინახება მხოლოდ ჯამური რაოდენობა, მომხმარებლის მონაცემების გარეშე.</p>
-      <p className="admin-note">ვადაგასული პაკეტი ავტომატურად ითვლება არააქტიურად. წაშლილი და წაშლის პროცესში მყოფი ანგარიშები არ ითვლება. განახლებულია: {formatDate(d.as_of, true)}.</p>
+      <p className="admin-note">ვადაგასული პაკეტი ავტომატურად ითვლება არააქტიურად. არსებული ანგარიშებისა და პაკეტების რაოდენობებში წაშლილი და წაშლის პროცესში მყოფი ანგარიშები არ შედის. განახლებულია: {formatDate(d.as_of, true)}.</p>
     </>}
   </section>;
 }
