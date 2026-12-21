@@ -4,7 +4,8 @@
 Shared BOG OAuth, receipt verification, service-role DB calls and response helpers.
 
 ## Public API
-activation.ts: verifiedReceipt (pure, covered by root unit tests).
+activation.ts: current price constants, moneyToTetri and verifiedReceipt (pure, covered by root unit tests).
+New checkout must provide expected_amount_tetri=2499; bank totals come from the stored order snapshot. Never rewrite older order amounts.
 activationServer.ts: admin, authenticated, digest, bogToken, reconcile, json, cors.
 
 ## Gotchas

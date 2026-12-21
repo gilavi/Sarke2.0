@@ -1,5 +1,7 @@
 # What's New — Hubble Changelog
 
+> 2026-12-21: package price is now 24.99 GEL / 30 days. New checkout requires the displayed price in integer tetri; historical orders retain their original amount. See PACKAGE_PRICE_2499.md.
+
 > 2026-12-21: Fixed web Account animation exceptions; activation action is explicitly labelled "პროფილის აქტივაცია".
 
 > 2026-12-21: paid-only packages; no PDF quantity cap. Inactive/expired packages require activation. See PAID_PACKAGE_ONLY.md.

@@ -5,6 +5,10 @@ import { appPaymentReturn, checkoutRequest, redeemCheckout } from '@/lib/checkou
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AuthLayout } from './auth/AuthLayout';
+import offer from '@root/supabase/functions/_shared/activation-price.json';
+
+const ACTIVATION_PRICE_TETRI = offer.amount_tetri;
+const ACTIVATION_PRICE_LABEL = (ACTIVATION_PRICE_TETRI / 100).toFixed(2);
 
 export default function Subscribe() {
   const [params] = useSearchParams();
@@ -33,7 +37,7 @@ export default function Subscribe() {
     if (running.current) return;
     running.current = true; setBusy(true); setError('');
     try {
-      const data = await checkoutRequest<{ redirect_url: string }>('create-activation-order', { mobile: entry.mobile });
+      const data = await checkoutRequest<{ redirect_url: string }>('create-activation-order', { mobile: entry.mobile, expected_amount_tetri: ACTIVATION_PRICE_TETRI });
       const url = new URL(data.redirect_url);
       if (url.protocol !== 'https:' || !url.hostname.endsWith('.bog.ge')) throw new Error('გადახდის გვერდი მიუწვდომელია.');
       window.location.assign(url.href);
@@ -44,14 +48,14 @@ export default function Subscribe() {
     <CardContent className="space-y-5">
       <h2 className="text-2xl font-bold">Hubble Pro</h2>
       <p>{email}</p>
-      <p className="text-4xl font-bold">₾0.50</p>
+      <p className="text-4xl font-bold">₾{ACTIVATION_PRICE_LABEL}</p>
       <p>სრული წვდომა — 30 კალენდარული დღე</p>
       <ul className="space-y-2"><li>შეუზღუდავი PDF გენერაცია</li><li>ყველა შაბლონი და ფუნქცია</li><li>ისტორია და არქივი</li></ul>
       <p className="text-sm">ერთჯერადი გადახდა. პაკეტი ავტომატურად არ განახლდება და თანხა ავტომატურად არ ჩამოგეჭრებათ.</p>
       {error && <p role="alert" className="text-red-600">{error}</p>}
       {!ready && !error && <p role="status">ავტორიზაცია მოწმდება…</p>}
       <Button className="w-full bg-[#E6F25A] text-[#17181A] hover:bg-[#d4e140]" disabled={!ready || busy} onClick={pay}>
-        {busy ? 'გადახდის გვერდი იხსნება…' : 'გადახდა ₾0.50'}
+        {busy ? 'გადახდის გვერდი იხსნება…' : `გადახდა ₾${ACTIVATION_PRICE_LABEL}`}
       </Button>
       {entry.mobile && <Button variant="outline" className="w-full" onClick={() => window.location.assign(appPaymentReturn(null, false))}>აპლიკაციაში დაბრუნება</Button>}
     </CardContent></Card></AuthLayout>;

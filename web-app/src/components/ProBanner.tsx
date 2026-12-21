@@ -14,8 +14,8 @@ export function ProBanner() {
   const expired = status === 'expired';
 
   const copy = expired
-    ? { title: 'გამოწერა ამოიწურა', sub: 'განაახლეთ Pro წვდომა შეუზღუდავი PDF-ისთვის', cta: 'აქტივაცია ₾0.50 / 30 დღე' }
-    : { title: 'Hubble Pro', sub: 'შეუზღუდავი მუშაობა — ₾0.50 / 30 კალენდარული დღე', cta: 'განახლება' };
+    ? { title: 'გამოწერა ამოიწურა', sub: 'განაახლეთ Pro წვდომა შეუზღუდავი PDF-ისთვის', cta: 'აქტივაცია ₾24.99 / 30 დღე' }
+    : { title: 'Hubble Pro', sub: 'შეუზღუდავი მუშაობა — ₾24.99 / 30 კალენდარული დღე', cta: 'განახლება' };
 
   return (
     <button

@@ -536,3 +536,7 @@ If you're about to add a util in `lib/` or a wrapper in `components/`:
 1. Search this file and `lib/` for an existing canonical owner. If one exists and is wrong, **fix it** — don't add a sibling.
 2. If you genuinely need a new primitive, give it a single canonical owner, name it by purpose (not implementation), and add a row here.
 3. If the new primitive can be misused by reaching for the underlying API (RN, Expo, Supabase), add a rule to `scripts/check-primitives.mjs`.
+
+## Package price and bank amounts
+
+`supabase/functions/_shared/activation.ts` owns the integer-tetri price, display label and exact decimal receipt parser. Mobile activation and web checkout import this pure contract. Server receipts are always matched to the stored original order amount, never the current offer. See `PACKAGE_PRICE_2499.md`.

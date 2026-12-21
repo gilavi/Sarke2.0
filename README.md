@@ -196,7 +196,7 @@ There is one way to handle the keyboard for each surface type. Don't invent a fo
 
 Migration `20261217193000_profile_activation.sql` adds server-owned
 `activation_orders`, one-time `checkout_handoffs`, atomic settlement and protected
-subscription fields. Current activation: 0.50 GEL / 30 days.
+subscription fields. Migration `20261221160000_activation_price_2499.sql` changes only the default price of new orders; existing order amounts are immutable. Current activation: 24.99 GEL / 30 days.
 See [activation flow](docs/PROFILE_ACTIVATION.md).
 
 Schema + seed already applied to the hosted project. Migrations are preserved for reference.

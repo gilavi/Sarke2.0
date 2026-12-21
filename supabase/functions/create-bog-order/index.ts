@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { ACTIVATION_PRICE_TETRI, ACTIVATION_PRICE_GEL } from '../_shared/activation.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -68,8 +69,9 @@ Deno.serve(async (req) => {
 
     // Optional client-supplied redirect URLs (web flow). Mobile callers send no
     // body and fall back to the sarke2:// deep links below.
-    let body: { success_url?: string; fail_url?: string } = {};
+    let body: { success_url?: string; fail_url?: string; expected_amount_tetri?: number } = {};
     try { body = await req.json(); } catch { /* no body - mobile path */ }
+    if (body.expected_amount_tetri !== ACTIVATION_PRICE_TETRI) return json({ error: 'price_changed', amount_tetri: ACTIVATION_PRICE_TETRI, currency: 'GEL', checkout_url: 'https://hubble.ge/app/#/subscribe' }, 409);
 
     // github.io kept alongside hubble.ge: shipped mobile builds still open the
     // old URL, which 301s to the hubble.ge CNAME.
@@ -106,11 +108,11 @@ Deno.serve(async (req) => {
         external_order_id: user.id,
         purchase_units: {
           currency: 'GEL',
-          total_amount: 1,
+          total_amount: ACTIVATION_PRICE_GEL,
           basket: [
             {
               quantity: 1,
-              unit_price: 1,
+              unit_price: ACTIVATION_PRICE_GEL,
               product_id: 'sarke_pro_monthly',
               description: 'Hubble Pro - ყოველთვიური გამოწერა',
             },

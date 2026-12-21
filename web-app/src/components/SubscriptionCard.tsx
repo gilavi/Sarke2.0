@@ -136,7 +136,7 @@ export function SubscriptionCard() {
           onClick={() => navigate('/subscribe')}
           className="shrink-0 flex items-center gap-1 text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
         >
-          განახლება ₾0.50 / 30 დღე <ArrowRight size={13} />
+          განახლება ₾24.99 / 30 დღე <ArrowRight size={13} />
         </button>
       </Paper>
     );
@@ -147,7 +147,7 @@ export function SubscriptionCard() {
     <Paper withBorder radius="md" className="flex items-center gap-4 border-neutral-200 bg-neutral-50 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-800/40">
       <div className="flex flex-1 flex-wrap items-center gap-x-5 gap-y-1 min-w-0">
         <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">პაკეტი არ არის აქტიური</span>
-        <span className="text-sm text-neutral-500">₾0.50 / 30 კალენდარული დღე · შეუზღუდავი მუშაობა</span>
+        <span className="text-sm text-neutral-500">₾24.99 / 30 კალენდარული დღე · შეუზღუდავი მუშაობა</span>
       </div>
       <Button onClick={() => navigate('/subscribe')} size="sm" className="shrink-0 gap-1.5">
         პროფილის აქტივაცია <ArrowRight size={14} />

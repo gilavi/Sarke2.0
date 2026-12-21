@@ -2,7 +2,7 @@
 
 > 2026-12-21: paid-only packages; no PDF quantity cap. Inactive/expired packages require activation. See PAID_PACKAGE_ONLY.md.
 
-Package: **0.50 GEL, 30 calendar days, one-time payment**. There is no automatic
+Package: **24.99 GEL, 30 calendar days, one-time payment**. There is no automatic
 renewal or saved-card charge. Renewals extend an existing active expiry by 30 days.
 
 ## User flow
@@ -18,7 +18,7 @@ renewal or saved-card charge. Renewals extend an existing active expiry by 30 da
   two-minute code. Only its SHA-256 digest is stored. The web exchange uses a
   server-generated one-time magic-link token; no email is sent. Access/refresh
   tokens never enter URLs. Existing unsafe `at`/`rt` URLs are scrubbed/rejected.
-- The web page displays the authenticated email and 0.50 GEL/30-day terms before
+- The web page displays the authenticated email and 24.99 GEL/30-day terms before
   the bank redirect. Both bank return URLs carry the internal purchase ID.
 - First-visit website onboarding is suppressed on checkout/result routes, without
   marking the tour completed for normal dashboard visits.
@@ -47,8 +47,7 @@ and simultaneous renewals safe. Full refunds remove that purchase's 30 days
 once; partial refunds do not automatically revoke a complete month.
 
 The legacy `create-bog-order`/`bog-payment-callback` endpoints are retained for
-older clients/in-flight purchases; new checkout never calls them. The previous
-PDF-only free limit remains for web/iOS and older binaries. This is an Android
+older clients/in-flight purchases; new checkout never calls them. The shared PDF RPC now requires an active package and has no quantity cap. This is an Android
 UI access gate, not a replacement for the existing per-user data RLS or a remote
 lock on older app versions. No native module/config or iOS publication changes.
 

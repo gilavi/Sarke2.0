@@ -25,7 +25,7 @@ export function Pricing() {
             </span>
             <p className="text-sm font-semibold text-safety-200 uppercase tracking-wide mb-1">PRO</p>
             <div className="flex items-baseline gap-1 mb-6">
-              <span className="text-4xl font-black text-white">₾0.50</span>
+              <span className="text-4xl font-black text-white">₾24.99</span>
               <span className="text-safety-200 text-sm">/ 30 კალენდარული დღე</span>
             </div>
             <ul className="space-y-3 mb-8">

@@ -25,17 +25,17 @@ describe('checkout authentication and exact price', () => {
     renderPage('/subscribe?at=unsafe&rt=unsafe');
     expect(await screen.findByRole('alert')).toHaveTextContent('სესიის ვადა გავიდა');
     expect(redeemCheckout).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'გადახდა ₾0.50' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'გადახდა ₾24.99' })).toBeDisabled();
   });
   it('redirects signed-out web users to login', async () => {
     vi.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session: null } } as never);
     renderPage('/subscribe');
     expect(await screen.findByText('login-page')).toBeInTheDocument();
   });
-  it('redeems a one-time mobile code and displays 0.50 GEL for 30 days', async () => {
+  it('redeems a one-time mobile code and displays 24.99 GEL for 30 days', async () => {
     vi.mocked(redeemCheckout).mockResolvedValue();
     renderPage('/subscribe?mobile=1&code=one-time');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'გადახდა ₾0.50' })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'გადახდა ₾24.99' })).toBeEnabled());
     expect(redeemCheckout).toHaveBeenCalledWith('one-time');
     expect(screen.getByText('სრული წვდომა — 30 კალენდარული დღე')).toBeInTheDocument();
     expect(screen.getByText(/ავტომატურად არ ჩამოგეჭრებათ/)).toBeInTheDocument();
@@ -44,15 +44,15 @@ describe('checkout authentication and exact price', () => {
     vi.mocked(redeemCheckout).mockRejectedValue(new Error('expired code'));
     renderPage('/subscribe?mobile=1&code=expired');
     expect(await screen.findByRole('alert')).toHaveTextContent('expired code');
-    expect(screen.getByRole('button', { name: 'გადახდა ₾0.50' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'გადახდა ₾24.99' })).toBeDisabled();
   });
   it('shows a retryable error when the bank endpoint fails', async () => {
     vi.mocked(checkoutRequest).mockRejectedValue(new Error('bank unavailable'));
     renderPage('/subscribe?mobile=1');
-    const pay = screen.getByRole('button', { name: 'გადახდა ₾0.50' });
+    const pay = screen.getByRole('button', { name: 'გადახდა ₾24.99' });
     await waitFor(() => expect(pay).toBeEnabled()); fireEvent.click(pay);
     expect(await screen.findByRole('alert')).toHaveTextContent('bank unavailable');
-    expect(checkoutRequest).toHaveBeenCalledWith('create-activation-order', { mobile: true });
+    expect(checkoutRequest).toHaveBeenCalledWith('create-activation-order', { mobile: true, expected_amount_tetri: 2499 });
   });
 });
 describe('verified return', () => {

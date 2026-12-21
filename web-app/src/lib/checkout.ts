@@ -10,6 +10,7 @@ export async function checkoutRequest<T>(name: string, body: object, anonymous =
     body: JSON.stringify(body), signal: AbortSignal.timeout(25000),
   });
   const data = await res.json();
+  if (res.status === 409 && data.error === 'price_changed') throw new Error('პაკეტის ფასი შეიცვალა. განაახლეთ გვერდი და გადაამოწმეთ ახალი ფასი.');
   if (!res.ok) throw new Error('მოთხოვნა ვერ შესრულდა. სცადეთ თავიდან.');
   return data as T;
 }
