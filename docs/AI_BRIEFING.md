@@ -368,3 +368,5 @@ PID 22902 still displayed the prior two-line caption. The final caption fix is
 published but its device activation remains unverified; all requested images and
 names were visually verified on the preceding update. No further force-stop
 attempt or alternative process-killing method was used after the policy rejection.
+
+Account-erasure follow-up: resume pending device cleanup before new authentication; after startup cleanup, validate the current session instead of permanently suppressing future sign-ins.

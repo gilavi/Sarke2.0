@@ -152,7 +152,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     const safeLoadUser = async (session: Session, opts?: { forceWarm?: boolean }) => {
-      if (await cleanupAtBoot) { setState({ status: 'signedOut' }); return; }
+      if (await cleanupAtBoot) {
+        try {
+          await resumeDeletedAccountCleanup();
+          const current = (await supabase.auth.getSession()).data.session;
+          if (current?.user.id !== session.user.id) { setState({ status: 'signedOut' }); return; }
+        } catch { setState({ status: 'signedOut' }); return; }
+      }
       const myEpoch = ++epoch;
       // Fast path: on the first commit for this user (cold boot) render
       // signed-in from the cached profile immediately — one AsyncStorage read
@@ -355,6 +361,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       state,
       signIn: async (email, password) => {
         assertAuthAvailable();
+        await resumeDeletedAccountCleanup();
+        await supabase.auth.startAutoRefresh();
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (!error) return;
         // Supabase deliberately returns the same "Invalid login credentials"
@@ -382,6 +390,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
       signInWithGoogle: async () => {
         assertAuthAvailable();
+        await resumeDeletedAccountCleanup();
+        await supabase.auth.startAutoRefresh();
         const redirectUrl = Linking.createURL('auth/callback');
         const { data, error } = await supabase.auth.signInWithOAuth({
           provider: 'google',
@@ -399,6 +409,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
       },
       signInWithApple: async () => {
+        await resumeDeletedAccountCleanup();
         // Replay-protection nonce: Apple signs the SHA-256 hash, Supabase
         // verifies the raw value against the token's nonce claim.
         const rawNonce = Crypto.randomUUID();
@@ -451,6 +462,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
       register: async ({ email, password, firstName, lastName }) => {
         assertAuthAvailable();
+        await resumeDeletedAccountCleanup();
+        await supabase.auth.startAutoRefresh();
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -475,6 +488,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
       verifySignupOtp: async (email, token) => {
         assertAuthAvailable();
+        await resumeDeletedAccountCleanup();
         const { error } = await supabase.auth.verifyOtp({
           email: email.trim(),
           token: token.trim(),

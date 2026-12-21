@@ -62,3 +62,5 @@ Live QA uses disposable accounts and actual Storage API files, never real users.
 
 ### 2026-12-21 production verification
 Published server endpoint erased a disposable account with 112 real Storage API files across all eight buckets. Every file download failed afterwards; another account and its file deliberately referenced in the deleted profile survived. Profile, company, inspection, risk, payment/order/handoff rows and deletion manifests were absent. Old JWT writes and login failed; the same email could register with a new ID. All temporary fixtures were then removed. No real user account was deleted.
+
+Interrupted device cleanup is also completed before a new password/OAuth/OTP login or registration, so a pending old cleanup cannot erase a newly signed-in account's local data. A completed startup cleanup does not permanently block subsequent sign-in in the same app session.

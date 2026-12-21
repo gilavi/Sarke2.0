@@ -2696,3 +2696,5 @@ PID 22902 still displayed the prior two-line caption. The final caption fix is
 published but its device activation remains unverified; all requested images and
 names were visually verified on the preceding update. No further force-stop
 attempt or alternative process-killing method was used after the policy rejection.
+
+Account cleanup recovery also protects subsequent login/registration on the same device.
