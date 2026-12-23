@@ -1,0 +1,67 @@
+name: Hubble iOS 1.2.1 maintenance release
+
+on:
+  push:
+    branches:
+      - ops/ios-maintenance-1.2.1
+    paths:
+      - .github/workflows/ios-maintenance-121.yml
+      - components/IosMaintenanceScreen.tsx
+      - maintenance-entry.js
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-maintenance-1.2.1
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'gilavi/Sarke2.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      APP_ENV: production
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install locked app dependencies and EAS CLI
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --global eas-cli@28.4.1 --no-audit --no-fund
+      - name: Verify the Expo project and original iOS runtime
+        run: |
+          npx --no-install expo config --type public --json > "$RUNNER_TEMP/hubble-expo-config.json"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const config = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/hubble-expo-config.json', 'utf8'));
+          const projectId = 'ab800403-36c4-4673-8dd8-dfc75b66d14b';
+          assert.equal(config.extra.eas.projectId, projectId);
+          assert.equal(config.updates.url, `https://u.expo.dev/${projectId}`);
+          assert.equal(config.ios.bundleIdentifier, 'ge.sarke2.app');
+          assert.equal(config.version, '1.2.1');
+          assert.deepEqual(config.ios.runtimeVersion ?? config.runtimeVersion, { policy: 'appVersion' });
+          JS
+      - name: Check production channel access
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          test -n "$EXPO_TOKEN"
+          eas project:info
+          eas channel:view production
+      - name: Export the iOS maintenance screen
+        run: npx --no-install expo export --platform ios --output-dir dist --max-workers 2
+      - name: Publish iOS maintenance update
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          eas update --platform ios --channel production --environment production \
+            --skip-bundler --input-dir dist --non-interactive \
+            --message 'Hubble iOS 1.2.1 temporary maintenance screen'

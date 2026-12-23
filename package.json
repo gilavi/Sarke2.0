@@ -10,7 +10,7 @@
       "FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS": true
     }
   },
-  "main": "expo-router/entry",
+  "main": "maintenance-entry.js",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
