@@ -1,0 +1,79 @@
+name: Inspect Hubble iOS store update settings
+
+on:
+  push:
+    branches: [ops/ios-maintenance-diagnostics]
+    paths: [.github/workflows/ios-maintenance-diagnostics.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    if: github.repository == 'gilavi/Sarke2.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_ENV: production
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install EAS CLI
+        run: npm install --global eas-cli@28.4.1 --no-audit --no-fund
+      - name: Read iOS store build metadata
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          eas build:list --platform ios --distribution store --status finished \
+            --app-version 1.2.1 --limit 6 --non-interactive --json > "$RUNNER_TEMP/hubble-ios-builds.json"
+      - name: Inspect the native updater settings in the archived iOS builds
+        run: |
+          python3 - <<'PY'
+          import json, os, plistlib, re, shutil, tempfile, urllib.parse, urllib.request, zipfile
+          from pathlib import Path
+
+          builds = json.loads((Path(os.environ['RUNNER_TEMP']) / 'hubble-ios-builds.json').read_text())
+          print('Number of matching store builds:', len(builds))
+          for build in builds:
+              fields = ('id', 'createdAt', 'gitCommitHash', 'appVersion', 'appBuildVersion', 'channel', 'runtimeVersion', 'appIdentifier')
+              print(json.dumps({field: build.get(field) for field in fields}))
+
+          for build in builds[:3]:
+              artifacts = build.get('artifacts') or {}
+              archive_url = artifacts.get('applicationArchiveUrl') or artifacts.get('buildUrl')
+              if not archive_url or urllib.parse.urlparse(archive_url).scheme != 'https':
+                  print(build['id'], 'Store archive is unavailable')
+                  continue
+              try:
+                  with tempfile.TemporaryFile() as archive_file:
+                      with urllib.request.urlopen(archive_url, timeout=35) as response:
+                          shutil.copyfileobj(response, archive_file)
+                      with zipfile.ZipFile(archive_file) as archive:
+                          info_path = next(name for name in archive.namelist() if re.fullmatch(r'Payload/[^/]+\.app/Info\.plist', name))
+                          base = info_path.removesuffix('Info.plist')
+                          info = plistlib.loads(archive.read(info_path))
+                          options = plistlib.loads(archive.read(base + 'Expo.plist')) if base + 'Expo.plist' in archive.namelist() else {}
+                          print(json.dumps({
+                              'id': build['id'], 'bundle': info.get('CFBundleIdentifier'),
+                              'version': info.get('CFBundleShortVersionString'), 'build': info.get('CFBundleVersion'),
+                              'hasExpoPlist': bool(options), 'enabled': options.get('EXUpdatesEnabled'),
+                              'channel': (options.get('EXUpdatesRequestHeaders') or {}).get('expo-channel-name'),
+                              'runtime': options.get('EXUpdatesRuntimeVersion'),
+                              'checkOnLaunch': options.get('EXUpdatesCheckOnLaunch'),
+                              'launchWaitMs': options.get('EXUpdatesLaunchWaitMs'),
+                              'usesOldProject': options.get('EXUpdatesURL') == 'https://u.expo.dev/ab800403-36c4-4673-8dd8-dfc75b66d14b',
+                              'requiresSignedManifest': bool(options.get('EXUpdatesCodeSigningCertificate')),
+                          }))
+              except (OSError, ValueError, StopIteration, zipfile.BadZipFile) as error:
+                  print(build['id'], 'Archive inspection:', type(error).__name__)
+          PY
+      - name: Read the maintenance update adoption and crash stats
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          eas update:insights 76490c8c-299d-4bda-bc40-feda642b9538 --platform ios --days 3 --non-interactive || true
