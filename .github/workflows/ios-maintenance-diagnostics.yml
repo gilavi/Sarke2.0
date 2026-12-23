@@ -33,17 +33,32 @@ jobs:
         run: |
           eas build:list --platform ios --distribution store --status finished \
             --app-version 1.2.1 --limit 6 --non-interactive --json > "$RUNNER_TEMP/hubble-ios-builds.json"
+          eas submit:view --platform ios --json > "$RUNNER_TEMP/hubble-ios-submission.json" || true
       - name: Inspect the native updater settings in the archived iOS builds
         run: |
           python3 - <<'PY'
-          import json, os, plistlib, re, shutil, tempfile, urllib.parse, urllib.request, zipfile
+          import json, os, plistlib, re, shutil, tempfile, urllib.error, urllib.parse, urllib.request, zipfile
           from pathlib import Path
 
-          builds = json.loads((Path(os.environ['RUNNER_TEMP']) / 'hubble-ios-builds.json').read_text())
+          diagnostics = Path(os.environ['RUNNER_TEMP'])
+          builds = json.loads((diagnostics / 'hubble-ios-builds.json').read_text())
           print('Number of matching store builds:', len(builds))
           for build in builds:
-              fields = ('id', 'createdAt', 'gitCommitHash', 'appVersion', 'appBuildVersion', 'channel', 'runtimeVersion', 'appIdentifier')
-              print(json.dumps({field: build.get(field) for field in fields}))
+              fields = ('id', 'createdAt', 'gitCommitHash', 'appVersion', 'appBuildVersion', 'appIdentifier', 'buildProfile', 'sdkVersion', 'expirationDate')
+              print(json.dumps({
+                  **{field: build.get(field) for field in fields},
+                  'channel': (build.get('updateChannel') or {}).get('name'),
+                  'runtime': (build.get('runtime') or {}).get('version'),
+              }))
+
+          submission_output = (diagnostics / 'hubble-ios-submission.json').read_text().strip()
+          if submission_output:
+              submission = json.loads(submission_output)
+              if isinstance(submission, dict):
+                  print(json.dumps({
+                      'submissionId': submission.get('id'), 'status': submission.get('status'),
+                      'buildId': (submission.get('build') or {}).get('id'), 'createdAt': submission.get('createdAt'),
+                  }))
 
           for build in builds[:3]:
               artifacts = build.get('artifacts') or {}
@@ -71,6 +86,8 @@ jobs:
                               'usesOldProject': options.get('EXUpdatesURL') == 'https://u.expo.dev/ab800403-36c4-4673-8dd8-dfc75b66d14b',
                               'requiresSignedManifest': bool(options.get('EXUpdatesCodeSigningCertificate')),
                           }))
+              except urllib.error.HTTPError as error:
+                  print(build['id'], 'Archive inspection: HTTP', error.code)
               except (OSError, ValueError, StopIteration, zipfile.BadZipFile) as error:
                   print(build['id'], 'Archive inspection:', type(error).__name__)
           PY
