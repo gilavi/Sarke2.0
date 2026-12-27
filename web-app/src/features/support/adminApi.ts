@@ -1,15 +1,17 @@
 import { consoleClient } from './consoleClient';
 
-export type UserFilter = 'all' | 'active' | 'inactive' | 'lifetime' | 'monthly' | 'expired' | 'expiring';
+export type UserFilter = 'all' | 'active' | 'inactive' | 'lifetime' | 'monthly' | 'expired' | 'expiring' | 'gift';
 export type UserSort = 'newest' | 'oldest' | 'name' | 'expiry';
 export type AdminUser = {
   id: string; email: string | null; first_name: string | null; last_name: string | null;
   created_at: string; subscription_status: string; expires_at: string | null;
   lifetime: boolean; access_active: boolean; profile_exists: boolean; is_owner: boolean;
   granted_at: string | null;
+  gift_starts_on?: string | null; gift_ends_on?: string | null;
+  gift_status?: 'scheduled' | 'active' | 'expired' | null; paid_active?: boolean;
 };
 export type Overview = { total: number; active: number; inactive: number; lifetime: number;
-  monthly_active: number; registered_30_days: number; unread_chats: number; as_of: string;
+  monthly_active: number; gift_active?: number; registered_30_days: number; unread_chats: number; as_of: string;
   deleted_accounts: number; deletion_tracking_started_at: string };
 export type UserPage = { items: AdminUser[]; total: number; as_of: string };
 export type ProfileEdit = { firstName: string; lastName: string; email: string };
@@ -48,6 +50,11 @@ export const adminApi = {
     p_search: search.trim(), p_filter: filter, p_from: from || null, p_to: to || null, p_sort: sort, p_offset: page * 25, p_limit: 25,
   }),
   grant: (id: string) => call<{ user_id: string; lifetime: boolean; already_granted: boolean }>('admin_grant_lifetime', { p_user: id }),
+  grantTimed: (user: AdminUser, from: string, to: string) =>
+    call<Pick<AdminUser, 'gift_starts_on' | 'gift_ends_on' | 'gift_status' | 'subscription_status' | 'expires_at' | 'access_active'>>(
+      'admin_grant_timed_access', { p_user: user.id, p_from: from, p_to: to,
+        p_expected_from: user.gift_starts_on ?? null, p_expected_to: user.gift_ends_on ?? null },
+    ),
   edit: (user: AdminUser, fields: ProfileEdit) => accountAction({ userId: user.id, expectedEmail: user.email, action: 'profile', ...fields }),
   recover: (user: AdminUser) => accountAction({ userId: user.id, expectedEmail: user.email, action: 'recovery' }),
 };
@@ -56,7 +63,10 @@ export function userName(user: AdminUser) {
 }
 export function planName(user: AdminUser) {
   if (user.lifetime) return 'უვადო სრული წვდომა';
+  if (user.gift_status === 'active' && !user.paid_active) return 'უფასო სრული წვდომა';
   if (user.access_active) return 'სრული პაკეტი · 30 დღე';
+  if (user.gift_status === 'scheduled') return 'დაგეგმილი უფასო წვდომა';
+  if (user.gift_status === 'expired') return 'უფასო წვდომა · დასრულებული';
   return user.expires_at ? 'სრული პაკეტი · არააქტიური' : 'აქტიური პაკეტის გარეშე';
 }
 export function registrationDate(date: string | null) {

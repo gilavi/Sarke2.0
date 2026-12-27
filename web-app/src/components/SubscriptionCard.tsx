@@ -30,6 +30,10 @@ export function SubscriptionCard() {
   }
 
   if (usage.lifetime) return <Paper withBorder radius="md" className="px-5 py-4"><strong>მუდმივი სრული წვდომა</strong><p>უვადო · ყველა ფუნქცია შეუზღუდავად</p></Paper>;
+  if (usage.giftStatus === 'active' && !usage.paidActive) return <Paper withBorder radius="md" className="px-5 py-4">
+    <strong>უფასო სრული წვდომა</strong>
+    {usage.giftEndsOn && <p>უფასო წვდომის ბოლო დღე: {usage.giftEndsOn.split('-').reverse().join('.')}</p>}
+  </Paper>;
   const { status, expiresAt, cancelledAt } = usage;
   const cancelled = !!cancelledAt;
 

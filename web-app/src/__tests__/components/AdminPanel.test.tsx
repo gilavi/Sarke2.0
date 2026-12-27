@@ -98,6 +98,31 @@ describe('owner administration', () => {
     await screen.findByRole('alert');
     expect(screen.queryByText('უვადო სრული წვდომა მინიჭებულია.')).not.toBeInTheDocument();
   });
+  it('schedules free access only after confirming valid dates for the selected account', async () => {
+    const previous = rpc.getMockImplementation()!;
+    rpc.mockImplementation((name, args) => name === 'admin_grant_timed_access'
+      ? Promise.resolve({ data: { gift_starts_on: '2099-01-05', gift_ends_on: '2099-01-10',
+        gift_status: 'scheduled', expires_at: null, subscription_status: 'free', access_active: false }, error: null })
+      : previous(name, args));
+    mount(<AdminUsers initialFilter="all" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'დეტალები: customer@example.invalid' }));
+    fireEvent.click(screen.getByRole('button', { name: 'უფასო წვდომის მინიჭება' }));
+    const confirm = screen.getByRole('button', { name: 'პერიოდის დადასტურება' });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('დაწყების თარიღი'), { target: { value: '2099-01-05' } });
+    fireEvent.change(screen.getByLabelText('დასრულების თარიღი'), { target: { value: '2099-01-04' } });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('დასრულების თარიღი'), { target: { value: '2099-01-10' } });
+    expect(confirm).toBeEnabled();
+    expect(rpc.mock.calls.some(([name]) => name === 'admin_grant_timed_access')).toBe(false);
+    fireEvent.click(confirm);
+    await screen.findByText('უფასო წვდომის პერიოდი შენახულია.');
+    expect(rpc).toHaveBeenCalledWith('admin_grant_timed_access', {
+      p_user: 'customer-id', p_from: '2099-01-05', p_to: '2099-01-10', p_expected_from: null, p_expected_to: null,
+    });
+    expect(screen.getByRole('dialog')).toHaveTextContent('დაგეგმილია');
+  });
+
   it('shows registration in Tbilisi time and combines then clears directory filters', async () => {
     mount(<AdminUsers initialFilter="all" />);
     expect(await screen.findByText('01.12.2026 · 14:00')).toHaveAttribute('datetime', user.created_at);

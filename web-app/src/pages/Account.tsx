@@ -204,6 +204,7 @@ export default function Account() {
   const displayName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || user?.email?.split('@')[0] || '';
 
   const cancelled = !!usage?.cancelledAt;
+  const giftOnly = usage?.giftStatus === 'active' && !usage.paidActive && !usage.lifetime;
 
   async function handleCancel() {
     if (!user || !usage) return;
@@ -257,7 +258,8 @@ export default function Account() {
               {usage?.status === 'active' && (
                 <>
                   {usage.lifetime && <span className="text-xs font-semibold">მუდმივი სრული წვდომა · უვადო</span>}
-                  {usage.expiresAt && !usage.lifetime && (
+                  {giftOnly && usage.giftEndsOn && <span className="text-xs font-semibold">უფასო წვდომის ბოლო დღე: {usage.giftEndsOn.split('-').reverse().join('.')}</span>}
+                  {usage.expiresAt && !usage.lifetime && !giftOnly && (
                     <span className="flex items-center gap-1 text-[11px] text-neutral-400 dark:text-neutral-500">
                       <CalendarDays size={11} className="shrink-0" />
                       მოქმედია {fmtDateKa(usage.expiresAt)}-მდე
@@ -284,7 +286,7 @@ export default function Account() {
             </div>
           </div>
           {/* Plan action */}
-          {usage?.status === 'active' && !cancelled && !usage.lifetime && (
+          {usage?.status === 'active' && !cancelled && !usage.lifetime && !giftOnly && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <button

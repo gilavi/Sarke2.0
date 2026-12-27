@@ -10,6 +10,10 @@ export interface PdfUsage {
   status: 'free' | 'active' | 'expired';
   expiresAt: string | null;
   lifetime?: boolean;
+  paidActive?: boolean;
+  giftStatus?: 'scheduled' | 'active' | 'expired' | null;
+  giftStartsOn?: string | null;
+  giftEndsOn?: string | null;
   cancelledAt: string | null;
 }
 
@@ -20,32 +24,13 @@ export function usePdfUsage() {
   return useQuery<PdfUsage>({
     queryKey: accountKeys.pdfUsage(userId ?? undefined),
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('users')
-        .select('pdf_count, subscription_status, subscription_expires_at, subscription_cancelled_at, subscription_lifetime')
-        .eq('id', userId!)
-        .single();
+      const { data, error } = await supabase.rpc('get_my_package_access');
       if (error) throw error;
-      const count = (data.pdf_count as number) ?? 0;
-      let status = ((data.subscription_status as string) ?? 'free') as PdfUsage['status'];
-      const expiresAt = data.subscription_expires_at
-        ? new Date(data.subscription_expires_at as string)
-        : null;
-      // Mirror the SQL auto-expiry logic so the UI reflects lapsed subscriptions immediately.
-      if (status === 'active' && !(expiresAt && expiresAt.getTime() > Date.now())) {
-        status = 'expired';
-      }
-      return {
-        count,
-        limit: null,
-        isLocked: status !== 'active',
-        status,
-        expiresAt: (data.subscription_expires_at as string | null) ?? null,
-        lifetime: data.subscription_lifetime === true,
-        cancelledAt: (data.subscription_cancelled_at as string | null) ?? null,
-      };
+      if (!data) throw new Error('Package access unavailable');
+      return data as unknown as PdfUsage;
     },
     enabled: !!userId,
+    refetchInterval: ({ state: { data } }) => data && (data.status !== 'active' || data.giftStatus === 'active' || data.giftStatus === 'scheduled') ? 30_000 : false,
   });
 }
 

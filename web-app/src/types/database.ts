@@ -2020,6 +2020,7 @@ export type Database = {
         Returns: Json
       }
       get_signing_request: { Args: { p_token: string }; Returns: Json }
+      get_my_package_access: { Args: Record<PropertyKey, never>; Returns: Json }
       increment_pdf_count: { Args: { user_id: string }; Returns: Json }
       submit_signature: {
         Args: { p_storage_path: string; p_token: string }
